@@ -59,7 +59,7 @@ func NewNeoCommand(deps cli.Deps) *cobra.Command {
 		&flags.model,
 		"model",
 		"",
-		"model id from models.toml, or a checkpoint filename to load",
+		"model id from models.yaml, or a checkpoint filename to load",
 	)
 	cmd.Flags().StringVar(
 		&flags.preset,

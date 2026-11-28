@@ -283,8 +283,8 @@ func TestGenerateImageUsesTheConfiguredOutput(t *testing.T) {
 	)
 
 	dir := t.TempDir()
-	configPath := filepath.Join(t.TempDir(), "config.toml")
-	body := fmt.Sprintf("[output]\nformat = \"webp\"\npath = %s\n", strconv.Quote(dir))
+	configPath := filepath.Join(t.TempDir(), "config.yaml")
+	body := fmt.Sprintf("output:\n  format: webp\n  path: %s\n", strconv.Quote(dir))
 
 	if err := os.WriteFile(configPath, []byte(body), 0o600); err != nil {
 		t.Fatalf("WriteFile() error: %v", err)

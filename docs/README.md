@@ -51,7 +51,7 @@ go build -ldflags \
 
 ## Where to look
 
-- [configuration.md](configuration.md): the TOML config file.
+- [configuration.md](configuration.md): the YAML config file.
 - [nano.md](nano.md): NanoGPT image and video generation.
 - [neo.md](neo.md): Forge Neo generation, editing, and model listing.
 - [novel.md](novel.md): NovelAI generation, balance, and Anlas.

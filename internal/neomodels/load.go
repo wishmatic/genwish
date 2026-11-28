@@ -4,15 +4,14 @@ import (
 	"fmt"
 	"os"
 	"sort"
-	"strings"
 
-	"github.com/BurntSushi/toml"
+	"github.com/wishmatic/genwish/internal/yamlutil"
 )
 
 type Registry map[string]Model
 
 type file struct {
-	Neo map[string]Model `toml:"neo"`
+	Neo map[string]Model `yaml:"neo"`
 }
 
 func Load(path string) (Registry, error) {
@@ -27,13 +26,8 @@ func Load(path string) (Registry, error) {
 func Parse(data []byte) (Registry, error) {
 	var decoded file
 
-	meta, err := toml.Decode(string(data), &decoded)
-	if err != nil {
+	if err := yamlutil.Decode(data, &decoded); err != nil {
 		return nil, err
-	}
-
-	if unknown := meta.Undecoded(); len(unknown) > 0 {
-		return nil, fmt.Errorf("unknown key %s", formatKeys(unknown))
 	}
 
 	registry := Registry(decoded.Neo)
@@ -80,14 +74,4 @@ func (r Registry) IDs() []string {
 	sort.Strings(ids)
 
 	return ids
-}
-
-func formatKeys(keys []toml.Key) string {
-	names := make([]string, 0, len(keys))
-
-	for _, key := range keys {
-		names = append(names, fmt.Sprintf("%q", key.String()))
-	}
-
-	return strings.Join(names, ", ")
 }

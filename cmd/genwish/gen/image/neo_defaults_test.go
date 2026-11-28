@@ -18,29 +18,31 @@ import (
 )
 
 const neoModelsFixture = `
-[neo.krea]
-checkpoint = "hyphoria_v002.safetensors"
-encoders = ["qwen_3_06b_base.safetensors", "qwen_3_4b_base.safetensors"]
-preset = "krea"
-
-[neo.krea.samplers]
-default = "Euler"
-options = ["Euler", "Euler a"]
-
-[neo.krea.schedulers]
-default = "Karras"
-options = ["Automatic", "Karras"]
-
-[neo.krea.steps]
-default = 30
-min = 10
-max = 40
-
-[neo.krea.cfg]
-default = 5.0
-
-[neo.krea.hires]
-enabled = true
+neo:
+  krea:
+    checkpoint: hyphoria_v002.safetensors
+    encoders:
+      - qwen_3_06b_base.safetensors
+      - qwen_3_4b_base.safetensors
+    preset: krea
+    samplers:
+      default: Euler
+      options:
+        - Euler
+        - Euler a
+    schedulers:
+      default: Karras
+      options:
+        - Automatic
+        - Karras
+    steps:
+      default: 30
+      min: 10
+      max: 40
+    cfg:
+      default: 5.0
+    hires:
+      enabled: true
 `
 
 func TestGenImageNeoModelDefaults(t *testing.T) {
@@ -136,7 +138,7 @@ func TestGenImageNeoModelDefaults(t *testing.T) {
 func neoDepsWithModels(t *testing.T) (cli.Deps, <-chan testutil.Request) {
 	t.Helper()
 
-	modelsFile := filepath.Join(t.TempDir(), "models.toml")
+	modelsFile := filepath.Join(t.TempDir(), "models.yaml")
 	if err := os.WriteFile(modelsFile, []byte(neoModelsFixture), 0o600); err != nil {
 		t.Fatalf("WriteFile() error: %v", err)
 	}

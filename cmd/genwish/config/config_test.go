@@ -38,18 +38,18 @@ func TestAddConfigFlag(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			dir := t.TempDir()
-			modelsFile := filepath.Join(dir, "models.toml")
+			modelsFile := filepath.Join(dir, "models.yaml")
 
 			if err := os.WriteFile(
 				modelsFile,
-				[]byte("[neo.sd]\ncheckpoint = \"sd.safetensors\"\n"),
+				[]byte("neo:\n  sd:\n    checkpoint: sd.safetensors\n"),
 				0o600,
 			); err != nil {
 				t.Fatalf("WriteFile() error: %v", err)
 			}
 
-			configPath := filepath.Join(dir, "config.toml")
-			body := fmt.Sprintf("[neo]\nmodels_file = %s\n", strconv.Quote(modelsFile))
+			configPath := filepath.Join(dir, "config.yaml")
+			body := fmt.Sprintf("neo:\n  models_file: %s\n", strconv.Quote(modelsFile))
 
 			if err := os.WriteFile(configPath, []byte(body), 0o600); err != nil {
 				t.Fatalf("WriteFile() error: %v", err)
@@ -94,7 +94,7 @@ func TestAddConfigFlag(t *testing.T) {
 			t.Fatalf("Execute() error: %v", err)
 		}
 
-		path := filepath.Join(home, ".genwish", "config.toml")
+		path := filepath.Join(home, ".genwish", "config.yaml")
 
 		info, err := os.Stat(path)
 		if err != nil {

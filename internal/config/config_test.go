@@ -10,7 +10,7 @@ import (
 func writeConfig(t *testing.T, body string) string {
 	t.Helper()
 
-	path := filepath.Join(t.TempDir(), "config.toml")
+	path := filepath.Join(t.TempDir(), "config.yaml")
 	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatalf("WriteFile() error: %v", err)
 	}
@@ -43,7 +43,7 @@ func TestLoad(t *testing.T) {
 		}
 
 		if cfg.Neo.URL != "http://127.0.0.1:7860" ||
-			cfg.Neo.ModelsFile != filepath.Join(home, ".genwish", "models.toml") {
+			cfg.Neo.ModelsFile != filepath.Join(home, ".genwish", "models.yaml") {
 			t.Errorf("Neo = %+v, want the local Forge URL and models file", cfg.Neo)
 		}
 
@@ -57,18 +57,19 @@ func TestLoad(t *testing.T) {
 		home := setHome(t)
 
 		path := writeConfig(t, `
-[output]
-format = "png"
-path = "~/art"
+output:
+  format: png
+  path: ~/art
 
-[neo]
-url = "http://forge:7860"
-models_file = "~/models.txt"
+neo:
+  url: http://forge:7860
+  models_file: ~/models.txt
 
-[booru.rate_limit]
-rps = 2.5
-burst = 3
-timeout = 30
+booru:
+  rate_limit:
+    rps: 2.5
+    burst: 3
+    timeout: 30
 `)
 
 		cfg, err := Load(path)
@@ -95,8 +96,8 @@ timeout = 30
 		home := setHome(t)
 
 		path := writeConfig(t, `
-[output]
-format = "jpeg"
+output:
+  format: jpeg
 `)
 
 		cfg, err := Load(path)
@@ -121,7 +122,7 @@ format = "jpeg"
 	t.Run("reads the shipped example", func(t *testing.T) {
 		setHome(t)
 
-		cfg, err := Load(filepath.Join("..", "..", "example", "config.toml"))
+		cfg, err := Load(filepath.Join("..", "..", "example", "config.yaml"))
 		if err != nil {
 			t.Fatalf("Load(example) error: %v", err)
 		}
@@ -133,7 +134,7 @@ format = "jpeg"
 
 	t.Run("rejects a missing explicit file", func(t *testing.T) {
 		setHome(t)
-		path := filepath.Join(t.TempDir(), "missing.toml")
+		path := filepath.Join(t.TempDir(), "missing.yaml")
 
 		_, err := Load(path)
 		if err == nil || !strings.Contains(err.Error(), "config file") ||
@@ -145,8 +146,8 @@ format = "jpeg"
 	t.Run("rejects an unknown key", func(t *testing.T) {
 		setHome(t)
 		path := writeConfig(t, `
-[output]
-formatt = "png"
+output:
+  formatt: png
 `)
 
 		_, err := Load(path)
@@ -158,7 +159,7 @@ formatt = "png"
 
 	t.Run("rejects a top-level key", func(t *testing.T) {
 		setHome(t)
-		path := writeConfig(t, "LogLevel = \"debug\"\n")
+		path := writeConfig(t, "log_level: debug\n")
 
 		_, err := Load(path)
 		if err == nil || !strings.Contains(err.Error(), "unknown key") {
@@ -166,9 +167,9 @@ formatt = "png"
 		}
 	})
 
-	t.Run("rejects malformed TOML", func(t *testing.T) {
+	t.Run("rejects malformed YAML", func(t *testing.T) {
 		setHome(t)
-		path := writeConfig(t, "[output\nformat = \"png\"\n")
+		path := writeConfig(t, "output: [\n")
 
 		_, err := Load(path)
 		if err == nil || !strings.Contains(err.Error(), "config file") {
@@ -198,7 +199,7 @@ formatt = "png"
 		}
 
 		if cfg.Neo.URL != "http://127.0.0.1:7860" ||
-			cfg.Neo.ModelsFile != filepath.Join(home, ".genwish", "models.toml") {
+			cfg.Neo.ModelsFile != filepath.Join(home, ".genwish", "models.yaml") {
 			t.Errorf("Neo = %+v, want the defaults", cfg.Neo)
 		}
 
@@ -216,7 +217,7 @@ func TestEnsureDefaultFile(t *testing.T) {
 			t.Fatalf("EnsureDefaultFile() error: %v", err)
 		}
 
-		path := filepath.Join(home, ".genwish", "config.toml")
+		path := filepath.Join(home, ".genwish", "config.yaml")
 
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -230,13 +231,13 @@ func TestEnsureDefaultFile(t *testing.T) {
 
 	t.Run("keeps an existing config", func(t *testing.T) {
 		home := setHome(t)
-		path := filepath.Join(home, ".genwish", "config.toml")
+		path := filepath.Join(home, ".genwish", "config.yaml")
 
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			t.Fatalf("MkdirAll() error: %v", err)
 		}
 
-		body := []byte("[output]\nformat = \"png\"\n")
+		body := []byte("output:\n  format: png\n")
 		if err := os.WriteFile(path, body, 0o600); err != nil {
 			t.Fatalf("WriteFile() error: %v", err)
 		}
@@ -266,7 +267,7 @@ func TestDefaults(t *testing.T) {
 
 		if cfg.Neo != (NeoConfig{
 			URL:        "http://127.0.0.1:7860",
-			ModelsFile: "~/.genwish/models.toml",
+			ModelsFile: "~/.genwish/models.yaml",
 		}) {
 			t.Errorf("Neo = %+v, want the local Forge URL and models file", cfg.Neo)
 		}

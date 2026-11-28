@@ -3,7 +3,6 @@ module github.com/wishmatic/genwish
 go 1.27.0
 
 require (
-	github.com/BurntSushi/toml v1.6.0
 	github.com/gen2brain/jxl v0.2.2
 	github.com/gen2brain/vpx v0.2.3
 	github.com/spf13/cobra v1.10.2
@@ -13,6 +12,7 @@ require (
 	github.com/zalando/go-keyring v0.2.8
 	golang.org/x/term v0.48.0
 	golang.org/x/time v0.16.0
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (

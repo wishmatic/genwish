@@ -8,36 +8,36 @@ import (
 )
 
 type Model struct {
-	Checkpoint   string         `toml:"checkpoint"`
-	Encoders     []string       `toml:"encoders"`
-	Preset       string         `toml:"preset"`
-	Samplers     Choice         `toml:"samplers"`
-	Schedulers   Choice         `toml:"schedulers"`
-	Steps        Range[int]     `toml:"steps"`
-	CFG          Range[float64] `toml:"cfg"`
-	Hires        Hires          `toml:"hires"`
-	Sizes        []string       `toml:"sizes"`
-	Instructions Instructions   `toml:"instructions"`
+	Checkpoint   string         `yaml:"checkpoint"`
+	Encoders     []string       `yaml:"encoders"`
+	Preset       string         `yaml:"preset"`
+	Samplers     Choice         `yaml:"samplers"`
+	Schedulers   Choice         `yaml:"schedulers"`
+	Steps        Range[int]     `yaml:"steps"`
+	CFG          Range[float64] `yaml:"cfg"`
+	Hires        Hires          `yaml:"hires"`
+	Sizes        []string       `yaml:"sizes"`
+	Instructions Instructions   `yaml:"instructions"`
 }
 
 type Choice struct {
-	Default string   `toml:"default"`
-	Options []string `toml:"options"`
+	Default string   `yaml:"default"`
+	Options []string `yaml:"options"`
 }
 
 type Range[T int | float64] struct {
-	Default *T `toml:"default"`
-	Min     *T `toml:"min"`
-	Max     *T `toml:"max"`
+	Default *T `yaml:"default"`
+	Min     *T `yaml:"min"`
+	Max     *T `yaml:"max"`
 }
 
 type Hires struct {
-	Enabled bool `toml:"enabled"`
+	Enabled bool `yaml:"enabled"`
 }
 
 type Instructions struct {
-	Usage string `toml:"usage"`
-	Style string `toml:"style"`
+	Usage string `yaml:"usage"`
+	Style string `yaml:"style"`
 }
 
 func (m Model) Validate() error {

@@ -8,36 +8,39 @@ import (
 func TestModelsGetNeo(t *testing.T) {
 	t.Run("prints the full entry", func(t *testing.T) {
 		path := writeModelsFile(t, `
-[neo.krea]
-checkpoint = "hyphoria_v002.safetensors"
-encoders = ["qwen_3_06b_base.safetensors", "qwen_3_4b_base.safetensors"]
-preset = "krea"
-sizes = ["1024x1024", "832x1216"]
-
-[neo.krea.samplers]
-default = "Euler"
-options = ["Euler", "Euler a"]
-
-[neo.krea.schedulers]
-default = "Automatic"
-options = ["Automatic", "Karras"]
-
-[neo.krea.steps]
-default = 20
-min = 10
-max = 40
-
-[neo.krea.cfg]
-default = 5.0
-min = 1.0
-max = 15.0
-
-[neo.krea.hires]
-enabled = true
-
-[neo.krea.instructions]
-usage = "Anime and illustration work."
-style = "Soft shading with crisp line art."
+neo:
+  krea:
+    checkpoint: hyphoria_v002.safetensors
+    encoders:
+      - qwen_3_06b_base.safetensors
+      - qwen_3_4b_base.safetensors
+    preset: krea
+    sizes:
+      - 1024x1024
+      - 832x1216
+    samplers:
+      default: Euler
+      options:
+        - Euler
+        - Euler a
+    schedulers:
+      default: Automatic
+      options:
+        - Automatic
+        - Karras
+    steps:
+      default: 20
+      min: 10
+      max: 40
+    cfg:
+      default: 5.0
+      min: 1.0
+      max: 15.0
+    hires:
+      enabled: true
+    instructions:
+      usage: Anime and illustration work.
+      style: Soft shading with crisp line art.
 `)
 
 		out, err := runGet(t, neoDeps(path), "neo", "krea")
@@ -66,15 +69,15 @@ style = "Soft shading with crisp line art."
 
 	t.Run("renders multi-line instructions", func(t *testing.T) {
 		path := writeModelsFile(t, `
-[neo.notes.instructions]
-usage = """
-First line.
-Second line.
-"""
-style = """
-Anime: foo
-Chibi: bar
-"""
+neo:
+  notes:
+    instructions:
+      usage: |
+        First line.
+        Second line.
+      style: |
+        Anime: foo
+        Chibi: bar
 `)
 
 		out, err := runGet(t, neoDeps(path), "neo", "notes")
@@ -92,7 +95,7 @@ Chibi: bar
 	})
 
 	t.Run("prints only the configured fields", func(t *testing.T) {
-		path := writeModelsFile(t, "[neo.bare]\n")
+		path := writeModelsFile(t, "neo:\n  bare: {}\n")
 
 		out, err := runGet(t, neoDeps(path), "neo", "bare")
 		if err != nil {
@@ -124,8 +127,11 @@ Chibi: bar
 
 	t.Run("reports an invalid models file", func(t *testing.T) {
 		path := writeModelsFile(t, `
-[neo.broken.samplers]
-options = ["Euler"]
+neo:
+  broken:
+    samplers:
+      options:
+        - Euler
 `)
 
 		_, err := runGet(t, neoDeps(path), "neo", "broken")

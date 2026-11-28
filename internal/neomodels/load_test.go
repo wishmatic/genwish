@@ -13,7 +13,7 @@ import (
 func writeModels(t *testing.T, body string) string {
 	t.Helper()
 
-	path := filepath.Join(t.TempDir(), "models.toml")
+	path := filepath.Join(t.TempDir(), "models.yaml")
 	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatalf("WriteFile() error: %v", err)
 	}
@@ -23,14 +23,14 @@ func writeModels(t *testing.T, body string) string {
 
 func TestLoad(t *testing.T) {
 	t.Run("returns the not-exist error", func(t *testing.T) {
-		_, err := Load(filepath.Join(t.TempDir(), "models.toml"))
+		_, err := Load(filepath.Join(t.TempDir(), "models.yaml"))
 		if !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("Load() error = %v, want not exist", err)
 		}
 	})
 
 	t.Run("reads the file", func(t *testing.T) {
-		path := writeModels(t, "[neo.krea]\ncheckpoint = \"krea.safetensors\"\n")
+		path := writeModels(t, "neo:\n  krea:\n    checkpoint: krea.safetensors\n")
 
 		registry, err := Load(path)
 		if err != nil {
@@ -44,7 +44,7 @@ func TestLoad(t *testing.T) {
 	})
 
 	t.Run("reads the shipped example", func(t *testing.T) {
-		registry, err := Load(filepath.Join("..", "..", "example", "models.toml"))
+		registry, err := Load(filepath.Join("..", "..", "example", "models.yaml"))
 		if err != nil {
 			t.Fatalf("Load(example) error: %v", err)
 		}
@@ -67,36 +67,39 @@ func TestLoad(t *testing.T) {
 func TestParse(t *testing.T) {
 	t.Run("decodes every field", func(t *testing.T) {
 		registry, err := Parse([]byte(`
-[neo.krea]
-checkpoint = "hyphoria_v002.safetensors"
-encoders = ["qwen_3_06b_base.safetensors", "qwen_3_4b_base.safetensors"]
-preset = "krea"
-sizes = ["1024x1024", "832x1216"]
-
-[neo.krea.samplers]
-default = "Euler"
-options = ["Euler", "Euler a"]
-
-[neo.krea.schedulers]
-default = "Automatic"
-options = ["Automatic", "Karras"]
-
-[neo.krea.steps]
-default = 20
-min = 10
-max = 40
-
-[neo.krea.cfg]
-default = 5.0
-min = 1.0
-max = 15.0
-
-[neo.krea.hires]
-enabled = true
-
-[neo.krea.instructions]
-usage = "Anime work."
-style = "Soft shading."
+neo:
+  krea:
+    checkpoint: hyphoria_v002.safetensors
+    encoders:
+      - qwen_3_06b_base.safetensors
+      - qwen_3_4b_base.safetensors
+    preset: krea
+    sizes:
+      - 1024x1024
+      - 832x1216
+    samplers:
+      default: Euler
+      options:
+        - Euler
+        - Euler a
+    schedulers:
+      default: Automatic
+      options:
+        - Automatic
+        - Karras
+    steps:
+      default: 20
+      min: 10
+      max: 40
+    cfg:
+      default: 5.0
+      min: 1.0
+      max: 15.0
+    hires:
+      enabled: true
+    instructions:
+      usage: Anime work.
+      style: Soft shading.
 `))
 		if err != nil {
 			t.Fatalf("Parse() error: %v", err)
@@ -168,7 +171,7 @@ style = "Soft shading."
 	})
 
 	t.Run("accepts a model with no fields", func(t *testing.T) {
-		registry, err := Parse([]byte("[neo.bare]\n"))
+		registry, err := Parse([]byte("neo:\n  bare: {}\n"))
 		if err != nil {
 			t.Fatalf("Parse() error: %v", err)
 		}
@@ -179,21 +182,21 @@ style = "Soft shading."
 	})
 
 	t.Run("rejects an unknown key", func(t *testing.T) {
-		_, err := Parse([]byte("[neo.krea]\ncheckpont = \"typo\"\n"))
+		_, err := Parse([]byte("neo:\n  krea:\n    checkpont: typo\n"))
 		if err == nil || !containsAll(err.Error(), "unknown key", "checkpont") {
 			t.Errorf("Parse() error = %v, want the unknown key", err)
 		}
 	})
 
-	t.Run("rejects malformed TOML", func(t *testing.T) {
-		_, err := Parse([]byte("[neo.krea\n"))
+	t.Run("rejects malformed YAML", func(t *testing.T) {
+		_, err := Parse([]byte("neo: [\n"))
 		if err == nil {
 			t.Error("Parse() error = nil, want a parse failure")
 		}
 	})
 
 	t.Run("names the invalid model", func(t *testing.T) {
-		_, err := Parse([]byte("[neo.broken]\nsizes = [\"wide\"]\n"))
+		_, err := Parse([]byte("neo:\n  broken:\n    sizes:\n      - wide\n"))
 		if err == nil || !containsAll(err.Error(), "neo.broken", "WxH") {
 			t.Errorf("Parse() error = %v, want the model and size named", err)
 		}
@@ -202,7 +205,7 @@ style = "Soft shading."
 
 func TestRegistryIDs(t *testing.T) {
 	t.Run("sorts the ids", func(t *testing.T) {
-		registry, err := Parse([]byte("[neo.zeta]\n\n[neo.alpha]\n\n[neo.mid]\n"))
+		registry, err := Parse([]byte("neo:\n  zeta: {}\n  alpha: {}\n  mid: {}\n"))
 		if err != nil {
 			t.Fatalf("Parse() error: %v", err)
 		}
@@ -215,11 +218,11 @@ func TestRegistryIDs(t *testing.T) {
 
 func TestRegistryMatch(t *testing.T) {
 	registry, err := Parse([]byte(`
-[neo.krea]
-checkpoint = "hyphoria_v002.safetensors"
-
-[neo.illustrious]
-checkpoint = "illustrious_v1.safetensors"
+neo:
+  krea:
+    checkpoint: hyphoria_v002.safetensors
+  illustrious:
+    checkpoint: illustrious_v1.safetensors
 `))
 	if err != nil {
 		t.Fatalf("Parse() error: %v", err)

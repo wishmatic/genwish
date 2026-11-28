@@ -11,7 +11,7 @@ func AddConfigFlag(root *cobra.Command, deps cli.Deps) {
 		&deps.Flags.ConfigPath,
 		"config-file",
 		"",
-		"path to config.toml (default: ~/.genwish/config.toml)",
+		"path to config.yaml (default: ~/.genwish/config.yaml)",
 	)
 
 	root.PersistentPreRunE = func(*cobra.Command, []string) error {

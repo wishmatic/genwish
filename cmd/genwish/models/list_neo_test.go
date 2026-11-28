@@ -13,7 +13,7 @@ import (
 func writeModelsFile(t *testing.T, body string) string {
 	t.Helper()
 
-	path := filepath.Join(t.TempDir(), "models.toml")
+	path := filepath.Join(t.TempDir(), "models.yaml")
 	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
 		t.Fatalf("WriteFile() error: %v", err)
 	}
@@ -28,12 +28,12 @@ func neoDeps(path string) cli.Deps {
 func TestModelsListNeo(t *testing.T) {
 	t.Run("lists the configured models", func(t *testing.T) {
 		path := writeModelsFile(t, `
-[neo.sd]
-checkpoint = "sd.safetensors"
-preset = "default"
-
-[neo.xl]
-checkpoint = "xl.safetensors"
+neo:
+  sd:
+    checkpoint: sd.safetensors
+    preset: default
+  xl:
+    checkpoint: xl.safetensors
 `)
 
 		out, err := runList(t, neoDeps(path), "neo")
@@ -54,13 +54,13 @@ checkpoint = "xl.safetensors"
 
 	t.Run("filters by id, checkpoint, and preset", func(t *testing.T) {
 		path := writeModelsFile(t, `
-[neo.sd]
-checkpoint = "sd.safetensors"
-preset = "default"
-
-[neo.xl]
-checkpoint = "xl.safetensors"
-preset = "krea"
+neo:
+  sd:
+    checkpoint: sd.safetensors
+    preset: default
+  xl:
+    checkpoint: xl.safetensors
+    preset: krea
 `)
 
 		tests := map[string]string{
@@ -93,7 +93,7 @@ preset = "krea"
 	})
 
 	t.Run("reports a missing configured file", func(t *testing.T) {
-		path := filepath.Join(t.TempDir(), "missing.toml")
+		path := filepath.Join(t.TempDir(), "missing.yaml")
 
 		_, err := runList(t, neoDeps(path), "neo")
 		if err == nil || !strings.Contains(err.Error(), "neo.models_file") {
@@ -103,8 +103,10 @@ preset = "krea"
 
 	t.Run("reports an invalid models file", func(t *testing.T) {
 		path := writeModelsFile(t, `
-[neo.broken]
-sizes = ["wide"]
+neo:
+  broken:
+    sizes:
+      - wide
 `)
 
 		_, err := runList(t, neoDeps(path), "neo")

@@ -8,15 +8,15 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/BurntSushi/toml"
+	"github.com/wishmatic/genwish/internal/yamlutil"
 )
 
 const (
 	defaultConfigDir     = ".genwish"
-	defaultConfigFile    = "config.toml"
+	defaultConfigFile    = "config.yaml"
 	defaultOutputPath    = "~/.genwish/out"
 	defaultNeoURL        = "http://127.0.0.1:7860"
-	defaultNeoModelsFile = "~/.genwish/models.toml"
+	defaultNeoModelsFile = "~/.genwish/models.yaml"
 )
 
 type Config struct {
@@ -26,23 +26,23 @@ type Config struct {
 }
 
 type OutputConfig struct {
-	Format string `toml:"format"`
-	Path   string `toml:"path"`
+	Format string `yaml:"format"`
+	Path   string `yaml:"path"`
 }
 
 type NeoConfig struct {
-	URL        string `toml:"url"`
-	ModelsFile string `toml:"models_file"`
+	URL        string `yaml:"url"`
+	ModelsFile string `yaml:"models_file"`
 }
 
 type BooruConfig struct {
-	RateLimit RateLimitConfig `toml:"rate_limit"`
+	RateLimit RateLimitConfig `yaml:"rate_limit"`
 }
 
 type RateLimitConfig struct {
-	RPS     float64 `toml:"rps"`
-	Burst   int     `toml:"burst"`
-	Timeout int     `toml:"timeout"`
+	RPS     float64 `yaml:"rps"`
+	Burst   int     `yaml:"burst"`
+	Timeout int     `yaml:"timeout"`
 }
 
 func Defaults() Config {
@@ -123,13 +123,8 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("config file %s: %w", file, err)
 	}
 
-	meta, err := toml.Decode(string(data), &cfg)
-	if err != nil {
+	if err := yamlutil.Decode(data, &cfg); err != nil {
 		return Config{}, fmt.Errorf("config file %s: %w", file, err)
-	}
-
-	if unknown := meta.Undecoded(); len(unknown) > 0 {
-		return Config{}, fmt.Errorf("config file %s: unknown key %s", file, formatKeys(unknown))
 	}
 
 	return cfg.finish()
@@ -214,14 +209,4 @@ func expandHome(path string) (string, error) {
 	}
 
 	return filepath.Join(home, path[1:]), nil
-}
-
-func formatKeys(keys []toml.Key) string {
-	names := make([]string, 0, len(keys))
-
-	for _, key := range keys {
-		names = append(names, fmt.Sprintf("%q", key.String()))
-	}
-
-	return strings.Join(names, ", ")
 }
