@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=./models.schema.json
+# yaml-language-server: $schema=../data/models.schema.json
 #
 # Example Neo model registry.
 #

@@ -1,0 +1,65 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "genwish configuration",
+	"description": "Schema for a genwish config.yaml. Missing keys use the built-in defaults, and genwish rejects unknown keys at load time.",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"output": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"format": {
+					"type": "string",
+					"enum": ["png", "jpeg", "jpg", "jxl", "jpegxl", "jpeg-xl", "webp"],
+					"description": "Output image format, parsed case-insensitively."
+				},
+				"path": {
+					"type": "string",
+					"description": "Base directory for generated and edited media."
+				}
+			}
+		},
+		"neo": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"url": {
+					"type": "string",
+					"description": "Forge Neo API base URL."
+				},
+				"models_file": {
+					"type": "string",
+					"description": "YAML registry of Neo models."
+				}
+			}
+		},
+		"booru": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"rate_limit": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"rps": {
+							"type": "number",
+							"exclusiveMinimum": 0,
+							"description": "Danbooru requests per second."
+						},
+						"burst": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "Danbooru burst size."
+						},
+						"timeout": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "Danbooru request timeout in seconds."
+						}
+					}
+				}
+			}
+		}
+	}
+}

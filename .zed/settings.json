@@ -1,0 +1,14 @@
+{
+	"lsp": {
+		"yaml-language-server": {
+			"settings": {
+				"yaml": {
+					"schemas": {
+						"./data/config.schema.json": ["example/config*.yaml"],
+						"./data/models.schema.json": ["example/models*.yaml"]
+					}
+				}
+			}
+		}
+	}
+}

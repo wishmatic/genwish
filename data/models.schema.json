@@ -1,0 +1,128 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "genwish Neo model registry",
+	"description": "Schema for a genwish Neo model registry. Cross-field rules from internal/neomodels are enforced by genwish at load time and cannot be expressed here: a choice default must be one of its options, and a range needs both bounds with its default between them.",
+	"type": "object",
+	"additionalProperties": false,
+	"properties": {
+		"neo": {
+			"type": "object",
+			"description": "Model entries keyed by id. An id is matched before a checkpoint filename.",
+			"additionalProperties": {
+				"$ref": "#/definitions/model"
+			}
+		}
+	},
+	"definitions": {
+		"model": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"checkpoint": {
+					"type": "string",
+					"description": "Verbatim checkpoint file name, including its extension."
+				},
+				"encoders": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "Verbatim VAE and text encoder file names, including their extensions."
+				},
+				"preset": {
+					"type": "string",
+					"description": "Forge UI preset to apply."
+				},
+				"samplers": {
+					"$ref": "#/definitions/choice"
+				},
+				"schedulers": {
+					"$ref": "#/definitions/choice"
+				},
+				"steps": {
+					"$ref": "#/definitions/intRange"
+				},
+				"cfg": {
+					"$ref": "#/definitions/numberRange"
+				},
+				"hires": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"enabled": {
+							"type": "boolean"
+						}
+					}
+				},
+				"sizes": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^[0-9]+x[0-9]+$"
+					},
+					"description": "Output sizes as WxH."
+				},
+				"instructions": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"usage": {
+							"type": "string"
+						},
+						"style": {
+							"type": "string"
+						}
+					}
+				}
+			}
+		},
+		"choice": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"default": {
+					"type": "string"
+				},
+				"options": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"description": "The default must be one of the options when options are set."
+		},
+		"intRange": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"default": {
+					"type": "integer"
+				},
+				"min": {
+					"type": "integer"
+				},
+				"max": {
+					"type": "integer"
+				}
+			},
+			"description": "Bounds require both min and max, with default between them."
+		},
+		"numberRange": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"default": {
+					"type": "number"
+				},
+				"min": {
+					"type": "number"
+				},
+				"max": {
+					"type": "number"
+				}
+			},
+			"description": "Bounds require both min and max, with default between them."
+		}
+	}
+}
