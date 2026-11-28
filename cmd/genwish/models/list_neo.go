@@ -9,7 +9,7 @@ import (
 	"github.com/wishmatic/genwish/internal/neomodels"
 )
 
-func runNeo(deps cli.Deps, args []string, query string, limit int) error {
+func runNeo(deps cli.Deps, args []string, query string) error {
 	if err := noVideoKind("neo", args); err != nil {
 		return err
 	}
@@ -30,30 +30,19 @@ func runNeo(deps cli.Deps, args []string, query string, limit int) error {
 		}
 	}
 
-	shownLimit, err := modelLimit(limit)
-	if err != nil {
-		return err
-	}
-
-	shown := matched
-	if len(shown) > shownLimit {
-		shown = shown[:shownLimit]
-	}
-
 	fmt.Fprintln(deps.Out, "NEO MODELS")
 
 	writer := tabwriter.NewWriter(deps.Out, 0, 4, 2, ' ', 0)
-	if _, err := fmt.Fprintln(writer, "ID\tCHECKPOINT\tPRESET"); err != nil {
+	if _, err := fmt.Fprintln(writer, "ID\tPRESET"); err != nil {
 		return err
 	}
 
-	for _, id := range shown {
+	for _, id := range matched {
 		model, _ := registry.Get(id)
 		if _, err := fmt.Fprintf(
 			writer,
-			"%s\t%s\t%s\n",
+			"%s\t%s\n",
 			tableField(id),
-			tableField(model.Checkpoint),
 			tableField(model.Preset),
 		); err != nil {
 			return err
@@ -64,13 +53,7 @@ func runNeo(deps cli.Deps, args []string, query string, limit int) error {
 		return err
 	}
 
-	fmt.Fprintf(
-		deps.Out,
-		"%d of %d models shown (%d matched)\n",
-		len(shown),
-		len(ids),
-		len(matched),
-	)
+	fmt.Fprintf(deps.Out, "%d of %d models shown\n", len(matched), len(ids))
 
 	return nil
 }

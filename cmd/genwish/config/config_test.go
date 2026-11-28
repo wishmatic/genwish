@@ -70,8 +70,8 @@ func TestAddConfigFlag(t *testing.T) {
 				t.Fatalf("Execute() error: %v", err)
 			}
 
-			if !strings.Contains(out.String(), "sd.safetensors") {
-				t.Errorf("stdout = %q, want the configured checkpoint", out)
+			if !strings.Contains(out.String(), "1 of 1 models shown") {
+				t.Errorf("stdout = %q, want the configured registry listed", out)
 			}
 		})
 	}

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,13 +43,17 @@ neo:
 		}
 
 		for _, want := range []string{
-			"NEO MODELS", "ID", "CHECKPOINT", "PRESET",
-			"sd", "sd.safetensors", "default",
-			"xl", "xl.safetensors", "2 of 2 models shown",
+			"NEO MODELS", "ID", "PRESET",
+			"sd", "default",
+			"xl", "2 of 2 models shown",
 		} {
 			if !strings.Contains(out, want) {
 				t.Errorf("stdout does not contain %q:\n%s", want, out)
 			}
+		}
+
+		if strings.Contains(out, "CHECKPOINT") || strings.Contains(out, "sd.safetensors") {
+			t.Errorf("stdout contains the checkpoint column:\n%s", out)
 		}
 	})
 
@@ -75,8 +80,28 @@ neo:
 				t.Fatalf("Execute() error: %v", err)
 			}
 
-			if !strings.Contains(out, "1 of 2 models shown (1 matched)") {
+			if !strings.Contains(out, "1 of 2 models shown") {
 				t.Errorf("%s query stdout = %q, want one match", name, out)
+			}
+		}
+	})
+
+	t.Run("shows every model without pagination", func(t *testing.T) {
+		var body strings.Builder
+		body.WriteString("neo:\n")
+
+		for i := 0; i < 30; i++ {
+			fmt.Fprintf(&body, "  model-%02d:\n    preset: xl\n", i)
+		}
+
+		out, err := runList(t, neoDeps(writeModelsFile(t, body.String())), "neo", "--limit", "2")
+		if err != nil {
+			t.Fatalf("Execute() error: %v", err)
+		}
+
+		for _, want := range []string{"model-00", "model-29", "30 of 30 models shown"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("stdout does not contain %q:\n%s", want, out)
 			}
 		}
 	})

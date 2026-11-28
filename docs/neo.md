@@ -130,8 +130,9 @@ genwish models list neo
 genwish models get neo krea
 ```
 
-`list` prints the id, checkpoint, and preset; `--query` filters those and `--limit` caps the
-output. `get` prints the whole entry, including the instructions.
+`list` prints the id and preset; `--query` matches the id, checkpoint, and preset. Neo lists every
+model, so `--limit` only applies to the other providers. `get` prints the whole entry, including the
+instructions.
 
 A missing default registry means no models are configured; a missing `neo.models_file` path is an
 error. Generation does not require a registry entry, so any checkpoint can be used.

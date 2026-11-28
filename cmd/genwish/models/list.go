@@ -35,7 +35,7 @@ func NewListCommand(deps cli.Deps) *cobra.Command {
 			case provider.Nano:
 				return runNano(cmd.Context(), deps, args[1:], query, limit)
 			case provider.Neo:
-				return runNeo(deps, args[1:], query, limit)
+				return runNeo(deps, args[1:], query)
 			case provider.Novel:
 				return runNovel(deps, args[1:], query, limit)
 			default:
@@ -45,7 +45,7 @@ func NewListCommand(deps cli.Deps) *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&query, "query", "", "filter by id, name, description, owner, or tags")
-	cmd.Flags().IntVar(&limit, "limit", 25, "models to show, at most 100")
+	cmd.Flags().IntVar(&limit, "limit", 25, "models to show for nano and novel, at most 100")
 
 	return cmd
 }
