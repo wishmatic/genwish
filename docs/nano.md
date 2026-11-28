@@ -7,10 +7,10 @@
 Store a key once:
 
 ```sh
-genwish login nano
+genwish auth login nano
 ```
 
-`genwish logout nano` deletes the stored key.
+`genwish auth logout nano` deletes the stored key.
 
 ## Generate an image
 

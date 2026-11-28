@@ -10,23 +10,23 @@ go install github.com/wishmatic/genwish/cmd/genwish@latest
 
 ## Providers
 
-| Provider | Generation                   | Balance      | API key                |
-| -------- | ---------------------------- | ------------ | ---------------------- |
-| `nano`   | image, video                 | USD and Nano | `genwish login nano`   |
-| `neo`    | image, edit, convert, bgkill | none         | none, uses local Forge |
-| `novel`  | image                        | Anlas        | `genwish login novel`  |
+| Provider | Generation                   | Balance      | API key                    |
+| -------- | ---------------------------- | ------------ | -------------------------- |
+| `nano`   | image, video                 | USD and Nano | `genwish auth login nano`  |
+| `neo`    | image, edit, convert, bgkill | none         | none, uses local Forge     |
+| `novel`  | image                        | Anlas        | `genwish auth login novel` |
 
 ## Quick start
 
 ```sh
-genwish login nano
+genwish auth login nano
 genwish gen image nano "a red fox in snow" --out ./media
 genwish gen video nano "waves at sunset" --model veo2-video --out ./media
 
 genwish gen image neo "a red fox" --model sd.safetensors --forge-preset default --out ./media
 genwish edit square ./logo.png --out ./media
 
-genwish login novel
+genwish auth login novel
 genwish gen image novel "a cat" --out ./media
 genwish balance novel
 

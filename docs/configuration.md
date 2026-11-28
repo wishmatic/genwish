@@ -59,22 +59,22 @@ UUID. Commands print each written path.
 ## Credentials
 
 ```sh
-genwish login nano
-genwish login novel
-genwish login danbooru
+genwish auth login nano
+genwish auth login novel
+genwish auth login danbooru
 ```
 
 - `nano` and `novel` prompt for one API key.
 - `danbooru` prompts for the login first, then the API key.
-- `genwish logout <provider>` deletes the stored credential.
-- `genwish status` lists each provider, whether it has a stored credential, and the Danbooru login
-  when there is one.
+- `genwish auth logout <provider>` deletes the stored credential.
+- `genwish auth status` lists each provider, whether it has a stored credential, and the Danbooru
+  login when there is one.
 - Logging in when a credential is already stored warns first, then replaces it.
 - Danbooru also answers anonymous requests.
 
 Credentials are stored in the OS keyring when it is available, otherwise in `pass` when it is
-installed and its store exists, and otherwise in a user-only file. `genwish login` warns before
-prompting when the file fallback will be used.
+installed and its store exists, and otherwise in a user-only file. `genwish auth login` warns
+before prompting when the file fallback will be used.
 
 - Keyring service: `genwish`.
 - Keyring users: `nanogpt-api-key`, `novelai-api-key`, `danbooru`.

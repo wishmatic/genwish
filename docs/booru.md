@@ -47,10 +47,10 @@ Use `--exact` to ask whether a tag exists; a substring result describes matches 
 Danbooru answers anonymous requests. Logging in raises the rate limit:
 
 ```sh
-genwish login danbooru
+genwish auth login danbooru
 ```
 
-The command prompts for the Danbooru login first, then the API key. `genwish logout danbooru`
+The command prompts for the Danbooru login first, then the API key. `genwish auth logout danbooru`
 deletes the stored pair.
 
 ## Configuration

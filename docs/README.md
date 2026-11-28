@@ -7,6 +7,16 @@ tag utility.
 
 ```text
 genwish
+  auth
+    login <provider>
+    logout <provider>
+    status
+  edit
+    trim <image>
+    square <image>
+    circle <image>
+    convert <image>
+    bgkill <image>
   gen | generate
     image
       nano <prompt...>
@@ -15,22 +25,14 @@ genwish
     name
     video
       nano <prompt...>
-  edit
-    trim <image>
-    square <image>
-    circle <image>
-    convert <image>
-    bgkill <image>
+  balance <provider>
   models
     list <provider> [image|video]
     get <provider> <id> [image|video]
-  balance <provider>
-  login <provider>
-  logout <provider>
-  status
-  version
   util
     booru <search...>
+    completion <shell>
+  version
 ```
 
 Provider names are case-insensitive. `nano` also accepts `nano-gpt`, `nanogpt`, and `nano gpt`.

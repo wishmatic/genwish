@@ -1,8 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"os"
+	"slices"
 
 	"github.com/spf13/cobra"
 
@@ -15,6 +17,8 @@ import (
 	"github.com/wishmatic/genwish/cmd/genwish/version"
 	"github.com/wishmatic/genwish/internal/cli"
 )
+
+var rootOrder = []string{"help", "auth", "edit", "gen", "balance", "models", "util", "version"}
 
 func main() {
 	if err := newRoot(cli.DefaultDeps()).Execute(); err != nil {
@@ -37,13 +41,12 @@ func newRoot(deps cli.Deps) *cobra.Command {
 	root.SetOut(deps.Out)
 	root.SetErr(deps.Err)
 
+	root.CompletionOptions.DisableDefaultCmd = true
 	config.AddConfigFlag(root, deps)
 
 	root.AddCommand(
+		config.NewAuthCommand(deps),
 		balance.NewCommand(deps),
-		config.NewLoginCommand(deps),
-		config.NewLogoutCommand(deps),
-		config.NewStatusCommand(deps),
 		edit.NewCommand(deps),
 		gen.NewCommand(deps),
 		models.NewCommand(deps),
@@ -51,8 +54,34 @@ func newRoot(deps cli.Deps) *cobra.Command {
 		version.NewCommand(deps),
 	)
 
+	help := root.HelpFunc()
+
+	root.SetHelpFunc(func(cmd *cobra.Command, args []string) {
+		if cmd == root {
+			orderRootCommands(root)
+		}
+
+		help(cmd, args)
+	})
+
 	cli.NormalizeFlagDefaults(root)
 	cli.WithConfigDefaults(root, deps)
 
 	return root
+}
+
+func orderRootCommands(root *cobra.Command) {
+	commands := root.Commands()
+
+	slices.SortStableFunc(commands, func(a, b *cobra.Command) int {
+		return cmp.Compare(rootRank(a.Name()), rootRank(b.Name()))
+	})
+}
+
+func rootRank(name string) int {
+	if index := slices.Index(rootOrder, name); index != -1 {
+		return index
+	}
+
+	return len(rootOrder)
 }

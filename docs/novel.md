@@ -7,10 +7,10 @@
 Store a key once:
 
 ```sh
-genwish login novel
+genwish auth login novel
 ```
 
-`genwish logout novel` deletes the stored key.
+`genwish auth logout novel` deletes the stored key.
 
 Calls spend Anlas on the account the key belongs to.
 
