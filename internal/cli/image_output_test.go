@@ -3,8 +3,9 @@ package cli
 import (
 	"os"
 	"path/filepath"
-	"strings"
+	"regexp"
 	"testing"
+	"time"
 
 	"github.com/wishmatic/genwish/internal/config"
 )
@@ -44,35 +45,67 @@ func TestOutputDir(t *testing.T) {
 	}
 }
 
+func TestNewOutputTargetUsesTheConfiguredTimezone(t *testing.T) {
+	base := t.TempDir()
+
+	target, err := NewOutputTarget(
+		config.Config{Output: config.OutputConfig{Timezone: "Australia/Melbourne"}},
+		base,
+		"images",
+		"nano",
+		"nano-banana",
+	)
+	if err != nil {
+		t.Fatalf("NewOutputTarget() error: %v", err)
+	}
+
+	if got := target.Now.Location().String(); got != "Australia/Melbourne" {
+		t.Errorf("location = %q, want Australia/Melbourne", got)
+	}
+
+	target, err = NewOutputTarget(config.Config{}, base, "images", "nano", "nano-banana")
+	if err != nil {
+		t.Fatalf("NewOutputTarget() error: %v", err)
+	}
+
+	if target.Now.Location() != time.Local {
+		t.Errorf("location = %q, want the OS local zone", target.Now.Location())
+	}
+}
+
 func TestWriteImage(t *testing.T) {
-	t.Run("writes under the kind and date", func(t *testing.T) {
-		base := t.TempDir()
+	base := t.TempDir()
+	now := time.Date(2026, 11, 29, 1, 23, 45, 0, time.FixedZone("AEST", 10*60*60))
 
-		path, err := WriteImage(base, "images", []byte("image bytes"), "image/png")
-		if err != nil {
-			t.Fatalf("WriteImage() error: %v", err)
-		}
+	target := OutputTarget{
+		Dir:      base,
+		Kind:     "images",
+		Provider: "neo",
+		Model:    "hyphoria_v002.safetensors",
+		Now:      now,
+	}
 
-		if want := filepath.Join(base, "images"); filepath.Dir(filepath.Dir(path)) != want {
-			t.Errorf("path = %s, want it under %s", path, want)
-		}
+	path, err := WriteImage(target, []byte("image bytes"), "image/png")
+	if err != nil {
+		t.Fatalf("WriteImage() error: %v", err)
+	}
 
-		if ext := filepath.Ext(path); ext != ".png" {
-			t.Errorf("extension = %s, want .png", ext)
-		}
+	if want := filepath.Join(base, "images", "2026-11-29"); filepath.Dir(path) != want {
+		t.Errorf("path = %s, want it under %s", path, want)
+	}
 
-		name := strings.TrimSuffix(filepath.Base(path), ".png")
-		if len(name) != 36 || name[14] != '4' {
-			t.Errorf("name = %q, want a version 4 UUID", name)
-		}
+	if name := filepath.Base(path); !regexp.MustCompile(
+		`^neo-hyphoria-v002-2026-11-29T01-23-45-[a-z0-9]{5}\.png$`,
+	).MatchString(name) {
+		t.Errorf("name = %q, want provider, model, timestamp, and suffix", name)
+	}
 
-		data, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatalf("ReadFile() error: %v", err)
-		}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile() error: %v", err)
+	}
 
-		if string(data) != "image bytes" {
-			t.Errorf("data = %q, want the written bytes", data)
-		}
-	})
+	if string(data) != "image bytes" {
+		t.Errorf("data = %q, want the written bytes", data)
+	}
 }

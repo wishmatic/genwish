@@ -75,7 +75,7 @@ func newCropCommand(deps cli.Deps, spec cropCommand) *cobra.Command {
 				Padding:  &padding,
 			})
 
-			return runCrop(cmd, deps, opts, outputFormat, out, args[0])
+			return runCrop(cmd, deps, opts, outputFormat, out, args[0], spec.name)
 		},
 	}
 
@@ -104,7 +104,7 @@ func newCropCommand(deps cli.Deps, spec cropCommand) *cobra.Command {
 }
 
 func runCrop(
-	cmd *cobra.Command, deps cli.Deps, opts imageedit.Options, outputFormat, out, image string,
+	cmd *cobra.Command, deps cli.Deps, opts imageedit.Options, outputFormat, out, image, name string,
 ) error {
 	cfg, err := cli.ResolveConfig(deps)
 	if err != nil {
@@ -128,7 +128,12 @@ func runCrop(
 		return fmt.Errorf("edit: %w", err)
 	}
 
-	path, err := cli.WriteImage(cli.OutputDir(cfg, out), "images", edited, target.MediaType())
+	mediaTarget, err := cli.NewOutputTarget(cfg, out, "images", "edit", name)
+	if err != nil {
+		return fmt.Errorf("edit: %w", err)
+	}
+
+	path, err := cli.WriteImage(mediaTarget, edited, target.MediaType())
 	if err != nil {
 		return fmt.Errorf("edit: %w", err)
 	}

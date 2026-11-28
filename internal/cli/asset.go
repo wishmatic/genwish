@@ -26,13 +26,13 @@ var assetExtensions = map[string]string{
 	"image/webp": "webp",
 }
 
-func WriteAsset(base, kind string, data []byte, mediaType string) (string, error) {
+func WriteAsset(target OutputTarget, data []byte, mediaType string) (string, error) {
 	ext, ok := assetExtensions[strings.ToLower(strings.TrimSpace(mediaType))]
 	if !ok {
 		return "", fmt.Errorf("cannot store media type %q", mediaType)
 	}
 
-	return writeMediaFile(base, kind, ext, data)
+	return writeMediaFile(target, ext, data)
 }
 
 func DownloadAsset(ctx context.Context, source, fallbackMediaType string) ([]byte, string, error) {

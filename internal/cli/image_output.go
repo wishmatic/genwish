@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"crypto/rand"
 	"fmt"
 	"io"
 	"os"
@@ -12,6 +11,44 @@ import (
 	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/format"
 )
+
+type OutputTarget struct {
+	Dir      string
+	Kind     string
+	Provider string
+	Model    string
+	Now      time.Time
+}
+
+func NewOutputTarget(
+	cfg config.Config, requestedDir, kind, provider, model string,
+) (OutputTarget, error) {
+	location, err := outputLocation(cfg)
+	if err != nil {
+		return OutputTarget{}, err
+	}
+
+	return OutputTarget{
+		Dir:      OutputDir(cfg, requestedDir),
+		Kind:     kind,
+		Provider: provider,
+		Model:    model,
+		Now:      time.Now().In(location),
+	}, nil
+}
+
+func outputLocation(cfg config.Config) (*time.Location, error) {
+	if cfg.Output.Timezone == "" {
+		return time.Local, nil
+	}
+
+	location, err := time.LoadLocation(cfg.Output.Timezone)
+	if err != nil {
+		return nil, fmt.Errorf("output.timezone: %w", err)
+	}
+
+	return location, nil
+}
 
 func OutputFormat(cfg config.Config, requested string) (format.Format, error) {
 	if requested != "" {
@@ -37,25 +74,25 @@ func OutputDir(cfg config.Config, requested string) string {
 	return "."
 }
 
-func WriteImage(base, kind string, data []byte, mediaType string) (string, error) {
+func WriteImage(target OutputTarget, data []byte, mediaType string) (string, error) {
 	ext, err := imageExtension(mediaType)
 	if err != nil {
 		return "", err
 	}
 
-	return writeMediaFile(base, kind, ext, data)
+	return writeMediaFile(target, ext, data)
 }
 
-func WriteImages(base, kind string, images [][]byte, target format.Format) ([]string, error) {
+func WriteImages(target OutputTarget, images [][]byte, targetFormat format.Format) ([]string, error) {
 	paths := make([]string, 0, len(images))
 
 	for index, data := range images {
-		converted, err := format.Convert(data, target)
+		converted, err := format.Convert(data, targetFormat)
 		if err != nil {
 			return nil, fmt.Errorf("image %d: %w", index+1, err)
 		}
 
-		path, err := WriteImage(base, kind, converted, target.MediaType())
+		path, err := WriteImage(target, converted, targetFormat.MediaType())
 		if err != nil {
 			return nil, err
 		}
@@ -76,18 +113,18 @@ func PrintPaths(w io.Writer, paths []string) error {
 	return nil
 }
 
-func writeMediaFile(base, kind, ext string, data []byte) (string, error) {
-	id, err := newID()
+func writeMediaFile(target OutputTarget, ext string, data []byte) (string, error) {
+	title, err := mediaTitle(target.Provider, target.Model, target.Now)
 	if err != nil {
 		return "", err
 	}
 
-	dir := filepath.Join(base, kind, time.Now().UTC().Format("2006-01-02"))
+	dir := filepath.Join(target.Dir, target.Kind, target.Now.Format("2006-01-02"))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", fmt.Errorf("create output directory: %w", err)
 	}
 
-	tmp, err := os.CreateTemp(dir, fmt.Sprintf(".%s-*.tmp", id))
+	tmp, err := os.CreateTemp(dir, fmt.Sprintf(".%s-*.tmp", title))
 	if err != nil {
 		return "", fmt.Errorf("create output file: %w", err)
 	}
@@ -113,7 +150,7 @@ func writeMediaFile(base, kind, ext string, data []byte) (string, error) {
 		return "", fmt.Errorf("close output file: %w", err)
 	}
 
-	final := filepath.Join(dir, fmt.Sprintf("%s.%s", id, ext))
+	final := filepath.Join(dir, fmt.Sprintf("%s.%s", title, ext))
 
 	if err := os.Rename(name, final); err != nil {
 		return "", fmt.Errorf("store output file: %w", err)
@@ -122,19 +159,6 @@ func writeMediaFile(base, kind, ext string, data []byte) (string, error) {
 	name = ""
 
 	return final, nil
-}
-
-func newID() (string, error) {
-	var b [16]byte
-
-	if _, err := rand.Read(b[:]); err != nil {
-		return "", fmt.Errorf("generate file name: %w", err)
-	}
-
-	b[6] = (b[6] & 0x0f) | 0x40
-	b[8] = (b[8] & 0x3f) | 0x80
-
-	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]), nil
 }
 
 func imageExtension(mediaType string) (string, error) {

@@ -99,7 +99,12 @@ func NewNovelCommand(deps cli.Deps) *cobra.Command {
 				return fmt.Errorf("novelai: %w", err)
 			}
 
-			paths, err := cli.WriteImages(cli.OutputDir(cfg, out), "images", images, imageFormat)
+			mediaTarget, err := cli.NewOutputTarget(cfg, out, "images", "novel", model)
+			if err != nil {
+				return fmt.Errorf("novelai: %w", err)
+			}
+
+			paths, err := cli.WriteImages(mediaTarget, images, imageFormat)
 			if err != nil {
 				return fmt.Errorf("novelai: %w", err)
 			}

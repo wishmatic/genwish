@@ -194,7 +194,12 @@ func forgeRun(cmd *cobra.Command, deps cli.Deps, flags forgeFlags, args []string
 		return fmt.Errorf("forge: %w", err)
 	}
 
-	paths, err := cli.WriteImages(cli.OutputDir(cfg, flags.out), "images", images, target)
+	mediaTarget, err := cli.NewOutputTarget(cfg, flags.out, "images", "neo", flags.model)
+	if err != nil {
+		return fmt.Errorf("forge: %w", err)
+	}
+
+	paths, err := cli.WriteImages(mediaTarget, images, target)
 	if err != nil {
 		return fmt.Errorf("forge: %w", err)
 	}

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 var testAssetPNG = []byte("\x89PNG\r\n\x1a\n test image")
@@ -15,7 +16,15 @@ var testAssetPNG = []byte("\x89PNG\r\n\x1a\n test image")
 func TestWriteAssetWritesTheFile(t *testing.T) {
 	base := filepath.Join(t.TempDir(), "nested", "output")
 
-	path, err := WriteAsset(base, "images", []byte("image bytes"), "image/png")
+	target := OutputTarget{
+		Dir:      base,
+		Kind:     "images",
+		Provider: "edit",
+		Model:    "test",
+		Now:      time.Date(2026, 11, 29, 1, 23, 45, 0, time.UTC),
+	}
+
+	path, err := WriteAsset(target, []byte("image bytes"), "image/png")
 	if err != nil {
 		t.Fatalf("WriteAsset() error: %v", err)
 	}
@@ -45,7 +54,7 @@ func TestWriteAssetWritesTheFile(t *testing.T) {
 }
 
 func TestWriteAssetRejectsAnUnknownMediaType(t *testing.T) {
-	_, err := WriteAsset(t.TempDir(), "images", []byte("data"), "application/pdf")
+	_, err := WriteAsset(OutputTarget{Dir: t.TempDir()}, []byte("data"), "application/pdf")
 	if err == nil || !strings.Contains(err.Error(), "cannot store") {
 		t.Errorf("WriteAsset() error = %v, want a media-type rejection", err)
 	}

@@ -18,6 +18,7 @@ Command flags override the file, which overrides the built-in defaults.
 output:
   format: webp # png, jpeg, jxl, or webp
   path: ~/.genwish/out
+  timezone: Australia/Melbourne
 
 neo:
   url: http://127.0.0.1:7860
@@ -32,6 +33,8 @@ booru:
 
 - `output.format` (string, default `webp`): `png`, `jpeg`, `jxl`, or `webp`.
 - `output.path` (string, default `~/.genwish/out`): base directory for generated and edited media.
+- `output.timezone` (string, default `Australia/Melbourne`): IANA timezone for output dates and file
+  names. Set it to an empty string to use the OS timezone.
 - `neo.url` (string, default `http://127.0.0.1:7860`): Forge Neo API base URL.
 - `neo.models_file` (string, default `~/.genwish/models.yaml`): YAML model registry for
   `models list neo` and `models get neo`. The format is described in [neo.md](neo.md).
@@ -50,12 +53,14 @@ The tag page limit is fixed at 100 and the largest tag offset at 1000.
 Every image and video is written under the configured base directory:
 
 ```text
-<output.path>/images/<YYYY-MM-DD>/<uuid>.<ext>
-<output.path>/videos/<YYYY-MM-DD>/<uuid>.<ext>
+<output.path>/images/<YYYY-MM-DD>/<provider>-<model>-<YYYY-MM-DDTHH-MM-SS>-<random>.<ext>
+<output.path>/videos/<YYYY-MM-DD>/<provider>-<model>-<YYYY-MM-DDTHH-MM-SS>-<random>.<ext>
 ```
 
-`--out <path>` replaces `output.path` for that command. The date is UTC and the file name is a
-UUID. Commands print each written path.
+`--out <path>` replaces `output.path` for that command. Generated media uses the provider and
+model; edits use `edit` and the command name. The model is kebab-cased with its extension removed.
+The date and timestamp use `output.timezone`, and the random suffix is five lowercase letters or
+digits. Commands print each written path.
 
 ## Credentials
 

@@ -91,7 +91,12 @@ func NewNanoCommand(deps cli.Deps) *cobra.Command {
 				return fmt.Errorf("gen video: %w", err)
 			}
 
-			path, err := cli.WriteAsset(cli.OutputDir(cfg, out), "videos", data, mediaType)
+			mediaTarget, err := cli.NewOutputTarget(cfg, out, "videos", "nano", model)
+			if err != nil {
+				return fmt.Errorf("gen video: %w", err)
+			}
+
+			path, err := cli.WriteAsset(mediaTarget, data, mediaType)
 			if err != nil {
 				return fmt.Errorf("gen video: %w", err)
 			}
@@ -111,9 +116,9 @@ func NewNanoCommand(deps cli.Deps) *cobra.Command {
 		"image to animate: a local path, http(s) URL, or data URI",
 	)
 	cmd.Flags().StringVar(&negativePrompt, "negative-prompt", "", "content to suppress")
-	cmd.Flags().StringVar(&duration, "duration", "", "length in seconds")
+	cmd.Flags().StringVar(&duration, "duration", "10", "length in seconds")
 	cmd.Flags().StringVar(&aspectRatio, "aspect-ratio", "", "16:9, 9:16, 1:1, 4:3, or 3:4")
-	cmd.Flags().StringVar(&resolution, "resolution", "", "480p, 720p, 1080p, 2k, or 4k")
+	cmd.Flags().StringVar(&resolution, "resolution", "480p", "480p, 720p, 1080p, 2k, or 4k")
 	cmd.Flags().StringVar(
 		&mode,
 		"mode",

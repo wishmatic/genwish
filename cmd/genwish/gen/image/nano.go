@@ -47,7 +47,12 @@ func NewNanoCommand(deps cli.Deps) *cobra.Command {
 				return err
 			}
 
-			target, err := cli.OutputFormat(cfg, outputFormat)
+			targetFormat, err := cli.OutputFormat(cfg, outputFormat)
+			if err != nil {
+				return fmt.Errorf("gen image: %w", err)
+			}
+
+			mediaTarget, err := cli.NewOutputTarget(cfg, out, "images", "nano", model)
 			if err != nil {
 				return fmt.Errorf("gen image: %w", err)
 			}
@@ -103,7 +108,7 @@ func NewNanoCommand(deps cli.Deps) *cobra.Command {
 				return fmt.Errorf("gen image: %w", err)
 			}
 
-			paths, err := writeImages(cli.OutputDir(cfg, out), assets, target)
+			paths, err := writeImages(mediaTarget, assets, targetFormat)
 			if err != nil {
 				return fmt.Errorf("gen image: %w", err)
 			}
@@ -192,14 +197,14 @@ func readyImages(cmd *cobra.Command, images []nanogpt.GeneratedImage) ([]readyIm
 	return ready, nil
 }
 
-func writeImages(base string, images []readyImage, target format.Format) ([]string, error) {
+func writeImages(target cli.OutputTarget, images []readyImage, targetFormat format.Format) ([]string, error) {
 	paths := make([]string, 0, len(images))
 
 	for _, image := range images {
 		data := image.data
 
-		if image.mediaType != target.MediaType() {
-			converted, err := format.Convert(data, target)
+		if image.mediaType != targetFormat.MediaType() {
+			converted, err := format.Convert(data, targetFormat)
 			if err != nil {
 				return nil, err
 			}
@@ -207,7 +212,7 @@ func writeImages(base string, images []readyImage, target format.Format) ([]stri
 			data = converted
 		}
 
-		path, err := cli.WriteImage(base, "images", data, target.MediaType())
+		path, err := cli.WriteImage(target, data, targetFormat.MediaType())
 		if err != nil {
 			return nil, err
 		}

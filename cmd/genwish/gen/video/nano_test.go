@@ -191,8 +191,17 @@ func TestGenerateVideoDefaultsTheModel(t *testing.T) {
 	}
 
 	submit := testutil.NextRequestPath(t, requests, "/api/generate-video")
+	body := submit.JSONBody(t)
 
-	if got := submit.JSONBody(t)["model"]; got != defaultVideoModel {
+	if got := body["model"]; got != defaultVideoModel {
 		t.Errorf("model = %v, want %v", got, defaultVideoModel)
+	}
+
+	if got := body["duration"]; got != "10" {
+		t.Errorf("duration = %v, want 10", got)
+	}
+
+	if got := body["resolution"]; got != "480p" {
+		t.Errorf("resolution = %v, want 480p", got)
 	}
 }

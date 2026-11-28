@@ -53,9 +53,9 @@ Flags:
 - `--image` (empty): image to animate; a local path, an http(s) URL, or a data URI. Sets
   `--mode image-to-video` when no mode is given.
 - `--negative-prompt` (empty): content to suppress.
-- `--duration` (provider default): length in seconds.
+- `--duration` (`10`): length in seconds.
 - `--aspect-ratio` (provider default): `16:9`, `9:16`, `1:1`, `4:3`, or `3:4`.
-- `--resolution` (provider default): `480p`, `720p`, `1080p`, `2k`, or `4k`.
+- `--resolution` (`480p`): `480p`, `720p`, `1080p`, `2k`, or `4k`.
 - `--mode` (empty): `text-to-video`, `image-to-video`, `reference-to-video`, or `video-edit`.
 - `--seed` (unset): seed for providers that honour one.
 - `--generate-audio` (false): add AI audio on models that support it.
