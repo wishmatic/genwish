@@ -45,28 +45,8 @@ func TestOutputDir(t *testing.T) {
 	}
 }
 
-func TestNewOutputTargetUsesTheConfiguredTimezone(t *testing.T) {
-	base := t.TempDir()
-
-	target, err := NewOutputTarget(
-		config.Config{Output: config.OutputConfig{Timezone: "Australia/Melbourne"}},
-		base,
-		"images",
-		"nano",
-		"nano-banana",
-	)
-	if err != nil {
-		t.Fatalf("NewOutputTarget() error: %v", err)
-	}
-
-	if got := target.Now.Location().String(); got != "Australia/Melbourne" {
-		t.Errorf("location = %q, want Australia/Melbourne", got)
-	}
-
-	target, err = NewOutputTarget(config.Config{}, base, "images", "nano", "nano-banana")
-	if err != nil {
-		t.Fatalf("NewOutputTarget() error: %v", err)
-	}
+func TestNewOutputTargetUsesTheOSLocalZone(t *testing.T) {
+	target := NewOutputTarget(config.Config{}, t.TempDir(), "images", "nano", "nano-banana")
 
 	if target.Now.Location() != time.Local {
 		t.Errorf("location = %q, want the OS local zone", target.Now.Location())

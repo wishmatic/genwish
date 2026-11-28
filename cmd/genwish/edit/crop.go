@@ -128,10 +128,7 @@ func runCrop(
 		return fmt.Errorf("edit: %w", err)
 	}
 
-	mediaTarget, err := cli.NewOutputTarget(cfg, out, "images", "edit", name)
-	if err != nil {
-		return fmt.Errorf("edit: %w", err)
-	}
+	mediaTarget := cli.NewOutputTarget(cfg, out, "images", "edit", name)
 
 	path, err := cli.WriteImage(mediaTarget, edited, target.MediaType())
 	if err != nil {

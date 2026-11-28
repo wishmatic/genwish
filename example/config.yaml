@@ -9,8 +9,6 @@ output:
     # Base directory for generated and edited media. Images are written under
     # <path>/images/<date>/<name>.<ext>; videos under <path>/videos/<date>/<name>.<ext>.
     path: ~/.genwish/out
-    # IANA timezone for output dates and file names; empty uses the OS timezone.
-    timezone: Australia/Melbourne
 
 neo:
     # Forge Neo API base URL.

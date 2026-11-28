@@ -91,10 +91,7 @@ func NewNanoCommand(deps cli.Deps) *cobra.Command {
 				return fmt.Errorf("gen video: %w", err)
 			}
 
-			mediaTarget, err := cli.NewOutputTarget(cfg, out, "videos", "nano", model)
-			if err != nil {
-				return fmt.Errorf("gen video: %w", err)
-			}
+			mediaTarget := cli.NewOutputTarget(cfg, out, "videos", "nano", model)
 
 			path, err := cli.WriteAsset(mediaTarget, data, mediaType)
 			if err != nil {

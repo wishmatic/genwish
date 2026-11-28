@@ -20,34 +20,14 @@ type OutputTarget struct {
 	Now      time.Time
 }
 
-func NewOutputTarget(
-	cfg config.Config, requestedDir, kind, provider, model string,
-) (OutputTarget, error) {
-	location, err := outputLocation(cfg)
-	if err != nil {
-		return OutputTarget{}, err
-	}
-
+func NewOutputTarget(cfg config.Config, requestedDir, kind, provider, model string) OutputTarget {
 	return OutputTarget{
 		Dir:      OutputDir(cfg, requestedDir),
 		Kind:     kind,
 		Provider: provider,
 		Model:    model,
-		Now:      time.Now().In(location),
-	}, nil
-}
-
-func outputLocation(cfg config.Config) (*time.Location, error) {
-	if cfg.Output.Timezone == "" {
-		return time.Local, nil
+		Now:      time.Now(),
 	}
-
-	location, err := time.LoadLocation(cfg.Output.Timezone)
-	if err != nil {
-		return nil, fmt.Errorf("output.timezone: %w", err)
-	}
-
-	return location, nil
 }
 
 func OutputFormat(cfg config.Config, requested string) (format.Format, error) {

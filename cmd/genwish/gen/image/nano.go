@@ -52,10 +52,7 @@ func NewNanoCommand(deps cli.Deps) *cobra.Command {
 				return fmt.Errorf("gen image: %w", err)
 			}
 
-			mediaTarget, err := cli.NewOutputTarget(cfg, out, "images", "nano", model)
-			if err != nil {
-				return fmt.Errorf("gen image: %w", err)
-			}
+			mediaTarget := cli.NewOutputTarget(cfg, out, "images", "nano", model)
 
 			resolver := cli.ImageResolver(deps)
 

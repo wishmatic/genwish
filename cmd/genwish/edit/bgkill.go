@@ -91,10 +91,7 @@ func runBgkill(cmd *cobra.Command, deps cli.Deps, flags bgkillFlags, image strin
 		return fmt.Errorf("bgkill: %w", err)
 	}
 
-	mediaTarget, err := cli.NewOutputTarget(cfg, flags.out, "images", "edit", "bgkill")
-	if err != nil {
-		return fmt.Errorf("bgkill: %w", err)
-	}
+	mediaTarget := cli.NewOutputTarget(cfg, flags.out, "images", "edit", "bgkill")
 
 	paths, err := cli.WriteImages(mediaTarget, [][]byte{out}, target)
 	if err != nil {

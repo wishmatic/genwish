@@ -17,10 +17,6 @@
 				"path": {
 					"type": "string",
 					"description": "Base directory for generated and edited media."
-				},
-				"timezone": {
-					"type": "string",
-					"description": "IANA timezone for output dates and file names; empty uses the OS timezone."
 				}
 			}
 		},

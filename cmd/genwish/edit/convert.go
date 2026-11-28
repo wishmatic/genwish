@@ -66,10 +66,7 @@ func runConvert(cmd *cobra.Command, deps cli.Deps, flags convertFlags, image str
 		return fmt.Errorf("convert: %w", err)
 	}
 
-	mediaTarget, err := cli.NewOutputTarget(cfg, flags.out, "images", "edit", "convert")
-	if err != nil {
-		return fmt.Errorf("convert: %w", err)
-	}
+	mediaTarget := cli.NewOutputTarget(cfg, flags.out, "images", "edit", "convert")
 
 	path, err := cli.WriteImage(mediaTarget, out, target.MediaType())
 	if err != nil {

@@ -38,8 +38,7 @@ func TestLoad(t *testing.T) {
 		}
 
 		if cfg.Output.Format != "webp" ||
-			cfg.Output.Path != filepath.Join(home, ".genwish", "out") ||
-			cfg.Output.Timezone != defaultOutputTimezone {
+			cfg.Output.Path != filepath.Join(home, ".genwish", "out") {
 			t.Errorf("Output = %+v, want webp under the home directory", cfg.Output)
 		}
 
@@ -78,8 +77,7 @@ booru:
 			t.Fatalf("Load() error: %v", err)
 		}
 
-		if cfg.Output.Format != "png" || cfg.Output.Path != filepath.Join(home, "art") ||
-			cfg.Output.Timezone != defaultOutputTimezone {
+		if cfg.Output.Format != "png" || cfg.Output.Path != filepath.Join(home, "art") {
 			t.Errorf("Output = %+v, want a png under the expanded home path", cfg.Output)
 		}
 
@@ -108,8 +106,7 @@ output:
 		}
 
 		if cfg.Output.Format != "jpeg" ||
-			cfg.Output.Path != filepath.Join(home, ".genwish", "out") ||
-			cfg.Output.Timezone != defaultOutputTimezone {
+			cfg.Output.Path != filepath.Join(home, ".genwish", "out") {
 			t.Errorf("Output = %+v, want only the format overridden", cfg.Output)
 		}
 
@@ -130,8 +127,7 @@ output:
 			t.Fatalf("Load(example) error: %v", err)
 		}
 
-		if cfg.Output.Format != "webp" || cfg.Output.Timezone != defaultOutputTimezone ||
-			cfg.Neo.URL != defaultNeoURL {
+		if cfg.Output.Format != "webp" || cfg.Neo.URL != defaultNeoURL {
 			t.Errorf("Load(example) = %+v, want the documented defaults", cfg)
 		}
 	})
@@ -198,8 +194,7 @@ output:
 		}
 
 		if cfg.Output.Format != "webp" ||
-			cfg.Output.Path != filepath.Join(home, ".genwish", "out") ||
-			cfg.Output.Timezone != defaultOutputTimezone {
+			cfg.Output.Path != filepath.Join(home, ".genwish", "out") {
 			t.Errorf("Output = %+v, want the defaults", cfg.Output)
 		}
 
@@ -266,11 +261,7 @@ func TestDefaults(t *testing.T) {
 	t.Run("matches the documented values", func(t *testing.T) {
 		cfg := Defaults()
 
-		if cfg.Output != (OutputConfig{
-			Format:   "webp",
-			Path:     "~/.genwish/out",
-			Timezone: defaultOutputTimezone,
-		}) {
+		if cfg.Output != (OutputConfig{Format: "webp", Path: "~/.genwish/out"}) {
 			t.Errorf("Output = %+v, want webp under ~/.genwish/out", cfg.Output)
 		}
 
@@ -281,26 +272,6 @@ func TestDefaults(t *testing.T) {
 			t.Errorf("Neo = %+v, want the local Forge URL and models file", cfg.Neo)
 		}
 	})
-}
-
-func TestValidateTimezone(t *testing.T) {
-	valid := Config{
-		Output: OutputConfig{Timezone: "Australia/Melbourne"},
-		Booru:  BooruConfig{RateLimit: RateLimitConfig{RPS: 1, Burst: 1, Timeout: 20}},
-	}
-
-	if err := valid.Validate(); err != nil {
-		t.Errorf("Validate() error: %v, want a valid zone accepted", err)
-	}
-
-	invalid := Config{
-		Output: OutputConfig{Timezone: "Not/AZone"},
-		Booru:  BooruConfig{RateLimit: RateLimitConfig{RPS: 1, Burst: 1, Timeout: 20}},
-	}
-
-	if err := invalid.Validate(); err == nil || !strings.Contains(err.Error(), "output.timezone") {
-		t.Errorf("Validate() error = %v, want the zone named", err)
-	}
 }
 
 func TestValidate(t *testing.T) {

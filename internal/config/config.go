@@ -7,19 +7,16 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
-	_ "time/tzdata"
 
 	"github.com/wishmatic/genwish/internal/yamlutil"
 )
 
 const (
-	defaultConfigDir      = ".genwish"
-	defaultConfigFile     = "config.yaml"
-	defaultOutputPath     = "~/.genwish/out"
-	defaultNeoURL         = "http://127.0.0.1:7860"
-	defaultNeoModelsFile  = "~/.genwish/models.yaml"
-	defaultOutputTimezone = "Australia/Melbourne"
+	defaultConfigDir     = ".genwish"
+	defaultConfigFile    = "config.yaml"
+	defaultOutputPath    = "~/.genwish/out"
+	defaultNeoURL        = "http://127.0.0.1:7860"
+	defaultNeoModelsFile = "~/.genwish/models.yaml"
 )
 
 type Config struct {
@@ -29,9 +26,8 @@ type Config struct {
 }
 
 type OutputConfig struct {
-	Format   string `yaml:"format"`
-	Path     string `yaml:"path"`
-	Timezone string `yaml:"timezone"`
+	Format string `yaml:"format"`
+	Path   string `yaml:"path"`
 }
 
 type NeoConfig struct {
@@ -52,9 +48,8 @@ type RateLimitConfig struct {
 func Defaults() Config {
 	return Config{
 		Output: OutputConfig{
-			Format:   "webp",
-			Path:     defaultOutputPath,
-			Timezone: defaultOutputTimezone,
+			Format: "webp",
+			Path:   defaultOutputPath,
 		},
 		Neo: NeoConfig{
 			URL:        defaultNeoURL,
@@ -156,8 +151,6 @@ func (c *Config) normalize() error {
 		c.Output.Path = defaultOutputPath
 	}
 
-	c.Output.Timezone = strings.TrimSpace(c.Output.Timezone)
-
 	outputPath, err := expandHome(c.Output.Path)
 	if err != nil {
 		return err
@@ -180,12 +173,6 @@ func (c *Config) normalize() error {
 }
 
 func (c Config) Validate() error {
-	if c.Output.Timezone != "" {
-		if _, err := time.LoadLocation(c.Output.Timezone); err != nil {
-			return fmt.Errorf("output.timezone: %w", err)
-		}
-	}
-
 	if c.Booru.RateLimit.RPS <= 0 {
 		return fmt.Errorf(
 			"booru.rate_limit.rps must be greater than 0, got %v",
