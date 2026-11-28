@@ -11,6 +11,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/spf13/cobra"
+
 	"github.com/wishmatic/genwish/internal/cli"
 	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/forge"
@@ -133,6 +135,28 @@ func TestGenImageNeoModelDefaults(t *testing.T) {
 			t.Errorf("sd_model_checkpoint = %v, want the given checkpoint", override["sd_model_checkpoint"])
 		}
 	})
+}
+
+func TestResolveNeoFlagsUsesTheRegistryIDForTheTitle(t *testing.T) {
+	deps, _ := neoDepsWithModels(t)
+	cmd := &cobra.Command{}
+
+	tests := map[string]string{
+		"krea":                      "krea",
+		"hyphoria_v002.safetensors": "krea",
+		"custom_v1.safetensors":     "custom_v1.safetensors",
+	}
+
+	for model, want := range tests {
+		_, title, err := resolveNeoFlags(cmd, deps, forgeFlags{model: model})
+		if err != nil {
+			t.Fatalf("resolveNeoFlags(%q) error: %v", model, err)
+		}
+
+		if title != want {
+			t.Errorf("resolveNeoFlags(%q) title = %q, want %q", model, title, want)
+		}
+	}
 }
 
 func neoDepsWithModels(t *testing.T) (cli.Deps, <-chan testutil.Request) {

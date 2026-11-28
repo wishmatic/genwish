@@ -50,18 +50,27 @@ func (r Registry) Get(id string) (Model, bool) {
 
 // Match finds a model by its id, or else by its checkpoint filename.
 func (r Registry) Match(idOrCheckpoint string) (Model, bool) {
-	if model, ok := r[idOrCheckpoint]; ok {
-		return model, true
+	id, ok := r.IDFor(idOrCheckpoint)
+	if !ok {
+		return Model{}, false
+	}
+
+	return r[id], true
+}
+
+// IDFor finds the id of a model by its id or checkpoint filename.
+func (r Registry) IDFor(idOrCheckpoint string) (string, bool) {
+	if _, ok := r[idOrCheckpoint]; ok {
+		return idOrCheckpoint, true
 	}
 
 	for _, id := range r.IDs() {
-		model := r[id]
-		if model.Checkpoint == idOrCheckpoint {
-			return model, true
+		if r[id].Checkpoint == idOrCheckpoint {
+			return id, true
 		}
 	}
 
-	return Model{}, false
+	return "", false
 }
 
 func (r Registry) IDs() []string {

@@ -53,14 +53,15 @@ The tag page limit is fixed at 100 and the largest tag offset at 1000.
 Every image and video is written under the configured base directory:
 
 ```text
-<output.path>/images/<YYYY-MM-DD>/<provider>-<model>-<YYYY-MM-DDTHH-MM-SS>-<random>.<ext>
-<output.path>/videos/<YYYY-MM-DD>/<provider>-<model>-<YYYY-MM-DDTHH-MM-SS>-<random>.<ext>
+<output.path>/images/<YYYY-MM-DD>/<YYYY-MM-DDTHH-MM-SS>-<provider>-<model>-<random>.<ext>
+<output.path>/videos/<YYYY-MM-DD>/<YYYY-MM-DDTHH-MM-SS>-<provider>-<model>-<random>.<ext>
 ```
 
 `--out <path>` replaces `output.path` for that command. Generated media uses the provider and
-model; edits use `edit` and the command name. The model is kebab-cased with its extension removed.
-The date and timestamp use `output.timezone`, and the random suffix is five lowercase letters or
-digits. Commands print each written path.
+model; edits use `edit` and the command name. The timestamp comes first, the model uses its registry
+id when it has one (otherwise the checkpoint or model string), and both are kebab-cased with any
+checkpoint extension removed. The date and timestamp use `output.timezone`, and the random suffix is
+five lowercase letters or digits. Commands print each written path.
 
 ## Credentials
 

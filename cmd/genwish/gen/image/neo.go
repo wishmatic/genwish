@@ -161,7 +161,7 @@ func forgeRun(cmd *cobra.Command, deps cli.Deps, flags forgeFlags, args []string
 		return fmt.Errorf("forge: --model is required")
 	}
 
-	flags, err = resolveNeoFlags(cmd, deps, flags)
+	flags, titleModel, err := resolveNeoFlags(cmd, deps, flags)
 	if err != nil {
 		return fmt.Errorf("forge: %w", err)
 	}
@@ -194,7 +194,7 @@ func forgeRun(cmd *cobra.Command, deps cli.Deps, flags forgeFlags, args []string
 		return fmt.Errorf("forge: %w", err)
 	}
 
-	mediaTarget, err := cli.NewOutputTarget(cfg, flags.out, "images", "neo", flags.model)
+	mediaTarget, err := cli.NewOutputTarget(cfg, flags.out, "images", "neo", titleModel)
 	if err != nil {
 		return fmt.Errorf("forge: %w", err)
 	}
@@ -209,16 +209,19 @@ func forgeRun(cmd *cobra.Command, deps cli.Deps, flags forgeFlags, args []string
 
 // resolveNeoFlags fills in the model's configured defaults. An unconfigured id is treated as the
 // checkpoint filename itself, so a bare checkpoint still generates without a registry entry.
-func resolveNeoFlags(cmd *cobra.Command, deps cli.Deps, flags forgeFlags) (forgeFlags, error) {
+func resolveNeoFlags(cmd *cobra.Command, deps cli.Deps, flags forgeFlags) (forgeFlags, string, error) {
 	registry, err := cli.NeoRegistry(deps)
 	if err != nil {
-		return forgeFlags{}, err
+		return forgeFlags{}, "", err
 	}
 
-	model, ok := registry.Match(flags.model)
+	id, ok := registry.IDFor(flags.model)
 	if !ok {
-		return flags, nil
+		return flags, flags.model, nil
 	}
+
+	model, _ := registry.Get(id)
+	titleModel := id
 
 	if model.Checkpoint != "" {
 		flags.model = model.Checkpoint
@@ -252,7 +255,7 @@ func resolveNeoFlags(cmd *cobra.Command, deps cli.Deps, flags forgeFlags) (forge
 		flags.enableHR = model.Hires.Enabled
 	}
 
-	return flags, nil
+	return flags, titleModel, nil
 }
 
 func (f forgeFlags) request(prompt string, initImage []byte) forge.GenerateRequest {

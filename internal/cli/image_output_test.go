@@ -95,7 +95,7 @@ func TestWriteImage(t *testing.T) {
 	}
 
 	if name := filepath.Base(path); !regexp.MustCompile(
-		`^neo-hyphoria-v002-2026-11-29T01-23-45-[a-z0-9]{5}\.png$`,
+		`^2026-11-29T01-23-45-neo-hyphoria-v002-[a-z0-9]{5}\.png$`,
 	).MatchString(name) {
 		t.Errorf("name = %q, want provider, model, timestamp, and suffix", name)
 	}

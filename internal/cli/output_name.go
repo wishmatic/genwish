@@ -27,7 +27,7 @@ func mediaTitle(provider, model string, now time.Time) (string, error) {
 		return "", err
 	}
 
-	parts := make([]string, 0, 4)
+	parts := []string{now.Format(titleTimeLayout)}
 
 	if provider = kebabCase(provider); provider != "" {
 		parts = append(parts, provider)
@@ -38,7 +38,7 @@ func mediaTitle(provider, model string, now time.Time) (string, error) {
 		parts = append(parts, model)
 	}
 
-	parts = append(parts, now.Format(titleTimeLayout), suffix)
+	parts = append(parts, suffix)
 
 	return strings.Join(parts, "-"), nil
 }
