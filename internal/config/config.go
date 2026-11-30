@@ -12,11 +12,11 @@ import (
 )
 
 const (
-	defaultConfigDir     = ".genwish"
+	defaultConfigDir     = "genwish"
 	defaultConfigFile    = "config.yaml"
-	defaultOutputPath    = "~/.genwish/out"
+	defaultOutputSubdir  = "out"
 	defaultNeoURL        = "http://127.0.0.1:7860"
-	defaultNeoModelsFile = "~/.genwish/models.yaml"
+	defaultNeoModelsFile = "models.yaml"
 )
 
 type Config struct {
@@ -49,11 +49,11 @@ func Defaults() Config {
 	return Config{
 		Output: OutputConfig{
 			Format: "webp",
-			Path:   defaultOutputPath,
+			Path:   defaultOutputPath(),
 		},
 		Neo: NeoConfig{
 			URL:        defaultNeoURL,
-			ModelsFile: defaultNeoModelsFile,
+			ModelsFile: DefaultNeoModelsFile(),
 		},
 		Booru: BooruConfig{
 			RateLimit: RateLimitConfig{RPS: 1, Burst: 1, Timeout: 20},
@@ -61,13 +61,31 @@ func Defaults() Config {
 	}
 }
 
-func DefaultPath() string {
-	home, err := os.UserHomeDir()
+func defaultDir() string {
+	dir, err := os.UserConfigDir()
 	if err != nil {
 		return ""
 	}
 
-	return filepath.Join(home, defaultConfigDir, defaultConfigFile)
+	return filepath.Join(dir, defaultConfigDir)
+}
+
+func defaultOutputPath() string {
+	dir := defaultDir()
+	if dir == "" {
+		return ""
+	}
+
+	return filepath.Join(dir, defaultOutputSubdir)
+}
+
+func DefaultPath() string {
+	dir := defaultDir()
+	if dir == "" {
+		return ""
+	}
+
+	return filepath.Join(dir, defaultConfigFile)
 }
 
 func EnsureDefaultFile() error {
@@ -93,12 +111,12 @@ func EnsureDefaultFile() error {
 }
 
 func DefaultNeoModelsFile() string {
-	path, err := expandHome(defaultNeoModelsFile)
-	if err != nil {
+	dir := defaultDir()
+	if dir == "" {
 		return ""
 	}
 
-	return path
+	return filepath.Join(dir, defaultNeoModelsFile)
 }
 
 func Load(path string) (Config, error) {
@@ -148,7 +166,7 @@ func (c *Config) normalize() error {
 	}
 
 	if strings.TrimSpace(c.Output.Path) == "" {
-		c.Output.Path = defaultOutputPath
+		c.Output.Path = defaultOutputPath()
 	}
 
 	outputPath, err := expandHome(c.Output.Path)

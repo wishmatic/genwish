@@ -1,6 +1,6 @@
 # Example genwish configuration.
 #
-# Copy to ~/.genwish/config.yaml, or pass any file with --config-file.
+# Copy to ~/.config/genwish/config.yaml, or pass any file with --config-file.
 # Every value below is the built-in default.
 
 output:
@@ -8,14 +8,14 @@ output:
     format: webp
     # Base directory for generated and edited media. Images are written under
     # <path>/images/<date>/<name>.<ext>; videos under <path>/videos/<date>/<name>.<ext>.
-    path: ~/.genwish/out
+    path: ~/.config/genwish/out
 
 neo:
     # Forge Neo API base URL.
     url: http://127.0.0.1:7860
     # YAML registry of Neo models, read by `genwish models list|get neo`.
     # Each model is a key under neo; see example/models.yaml.
-    models_file: ~/.genwish/models.yaml
+    models_file: ~/.config/genwish/models.yaml
 
 booru:
     rate_limit:

@@ -4,7 +4,7 @@
 
 ## Config file
 
-The default path is `~/.genwish/config.yaml`. Any command creates an empty file there if it is
+The default path is `~/.config/genwish/config.yaml`. Any command creates an empty file there if it is
 missing. Pass `--config-file <path>` to read a different file; that file must exist. A complete
 example lives in [example/config.yaml](../example/config.yaml).
 
@@ -17,11 +17,11 @@ Command flags override the file, which overrides the built-in defaults.
 ```yaml
 output:
   format: webp # png, jpeg, jxl, or webp
-  path: ~/.genwish/out
+  path: ~/.config/genwish/out
 
 neo:
   url: http://127.0.0.1:7860
-  models_file: ~/.genwish/models.yaml
+  models_file: ~/.config/genwish/models.yaml
 
 booru:
   rate_limit:
@@ -31,9 +31,9 @@ booru:
 ```
 
 - `output.format` (string, default `webp`): `png`, `jpeg`, `jxl`, or `webp`.
-- `output.path` (string, default `~/.genwish/out`): base directory for generated and edited media.
+- `output.path` (string, default `~/.config/genwish/out`): base directory for generated and edited media.
 - `neo.url` (string, default `http://127.0.0.1:7860`): Forge Neo API base URL.
-- `neo.models_file` (string, default `~/.genwish/models.yaml`): YAML model registry for
+- `neo.models_file` (string, default `~/.config/genwish/models.yaml`): YAML model registry for
   `models list neo` and `models get neo`. The format is described in [neo.md](neo.md).
 - `booru.rate_limit.rps` (float, default `1`): Danbooru requests per second.
 - `booru.rate_limit.burst` (integer, default `1`): Danbooru burst size.

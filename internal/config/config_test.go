@@ -24,13 +24,26 @@ func setHome(t *testing.T) string {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 
 	return home
 }
 
+func configDir(t *testing.T) string {
+	t.Helper()
+
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatalf("UserConfigDir() error: %v", err)
+	}
+
+	return filepath.Join(dir, "genwish")
+}
+
 func TestLoad(t *testing.T) {
 	t.Run("applies the built-in defaults", func(t *testing.T) {
-		home := setHome(t)
+		setHome(t)
+		dir := configDir(t)
 
 		cfg, err := Load("")
 		if err != nil {
@@ -38,12 +51,12 @@ func TestLoad(t *testing.T) {
 		}
 
 		if cfg.Output.Format != "webp" ||
-			cfg.Output.Path != filepath.Join(home, ".genwish", "out") {
-			t.Errorf("Output = %+v, want webp under the home directory", cfg.Output)
+			cfg.Output.Path != filepath.Join(dir, "out") {
+			t.Errorf("Output = %+v, want webp under the config directory", cfg.Output)
 		}
 
 		if cfg.Neo.URL != "http://127.0.0.1:7860" ||
-			cfg.Neo.ModelsFile != filepath.Join(home, ".genwish", "models.yaml") {
+			cfg.Neo.ModelsFile != filepath.Join(dir, "models.yaml") {
 			t.Errorf("Neo = %+v, want the local Forge URL and models file", cfg.Neo)
 		}
 
@@ -93,7 +106,8 @@ booru:
 	})
 
 	t.Run("keeps defaults for omitted keys", func(t *testing.T) {
-		home := setHome(t)
+		setHome(t)
+		dir := configDir(t)
 
 		path := writeConfig(t, `
 output:
@@ -106,7 +120,7 @@ output:
 		}
 
 		if cfg.Output.Format != "jpeg" ||
-			cfg.Output.Path != filepath.Join(home, ".genwish", "out") {
+			cfg.Output.Path != filepath.Join(dir, "out") {
 			t.Errorf("Output = %+v, want only the format overridden", cfg.Output)
 		}
 
@@ -178,7 +192,8 @@ output:
 	})
 
 	t.Run("ignores removed environment variables", func(t *testing.T) {
-		home := setHome(t)
+		setHome(t)
+		dir := configDir(t)
 
 		for _, key := range []string{
 			"LOG_LEVEL", "ERROR_DETAIL", "CREDENTIAL_BACKEND", "GENWISH_CREDENTIAL_BACKEND",
@@ -194,12 +209,12 @@ output:
 		}
 
 		if cfg.Output.Format != "webp" ||
-			cfg.Output.Path != filepath.Join(home, ".genwish", "out") {
+			cfg.Output.Path != filepath.Join(dir, "out") {
 			t.Errorf("Output = %+v, want the defaults", cfg.Output)
 		}
 
 		if cfg.Neo.URL != "http://127.0.0.1:7860" ||
-			cfg.Neo.ModelsFile != filepath.Join(home, ".genwish", "models.yaml") {
+			cfg.Neo.ModelsFile != filepath.Join(dir, "models.yaml") {
 			t.Errorf("Neo = %+v, want the defaults", cfg.Neo)
 		}
 
@@ -211,13 +226,13 @@ output:
 
 func TestEnsureDefaultFile(t *testing.T) {
 	t.Run("creates an empty config", func(t *testing.T) {
-		home := setHome(t)
+		setHome(t)
 
 		if err := EnsureDefaultFile(); err != nil {
 			t.Fatalf("EnsureDefaultFile() error: %v", err)
 		}
 
-		path := filepath.Join(home, ".genwish", "config.yaml")
+		path := filepath.Join(configDir(t), "config.yaml")
 
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -230,8 +245,8 @@ func TestEnsureDefaultFile(t *testing.T) {
 	})
 
 	t.Run("keeps an existing config", func(t *testing.T) {
-		home := setHome(t)
-		path := filepath.Join(home, ".genwish", "config.yaml")
+		setHome(t)
+		path := filepath.Join(configDir(t), "config.yaml")
 
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			t.Fatalf("MkdirAll() error: %v", err)
@@ -259,15 +274,17 @@ func TestEnsureDefaultFile(t *testing.T) {
 
 func TestDefaults(t *testing.T) {
 	t.Run("matches the documented values", func(t *testing.T) {
+		setHome(t)
+		dir := configDir(t)
 		cfg := Defaults()
 
-		if cfg.Output != (OutputConfig{Format: "webp", Path: "~/.genwish/out"}) {
-			t.Errorf("Output = %+v, want webp under ~/.genwish/out", cfg.Output)
+		if cfg.Output != (OutputConfig{Format: "webp", Path: filepath.Join(dir, "out")}) {
+			t.Errorf("Output = %+v, want webp under the config directory", cfg.Output)
 		}
 
 		if cfg.Neo != (NeoConfig{
 			URL:        "http://127.0.0.1:7860",
-			ModelsFile: "~/.genwish/models.yaml",
+			ModelsFile: filepath.Join(dir, "models.yaml"),
 		}) {
 			t.Errorf("Neo = %+v, want the local Forge URL and models file", cfg.Neo)
 		}

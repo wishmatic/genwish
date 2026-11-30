@@ -77,7 +77,7 @@ func TestAddConfigFlag(t *testing.T) {
 	}
 
 	t.Run("creates the default config", func(t *testing.T) {
-		home := testutil.SetHome(t)
+		testutil.SetHome(t)
 
 		out := &bytes.Buffer{}
 		errOut := &bytes.Buffer{}
@@ -94,7 +94,12 @@ func TestAddConfigFlag(t *testing.T) {
 			t.Fatalf("Execute() error: %v", err)
 		}
 
-		path := filepath.Join(home, ".genwish", "config.yaml")
+		dir, err := os.UserConfigDir()
+		if err != nil {
+			t.Fatalf("UserConfigDir() error: %v", err)
+		}
+
+		path := filepath.Join(dir, "genwish", "config.yaml")
 
 		info, err := os.Stat(path)
 		if err != nil {

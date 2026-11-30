@@ -72,7 +72,7 @@ Flags: `--model` (default `General`), `--full-mode` (fp32 instead of fp16), `--f
 
 ## Models
 
-Model metadata lives in a YAML registry, `~/.genwish/models.yaml` by default. Set
+Model metadata lives in a YAML registry, `~/.config/genwish/models.yaml` by default. Set
 `neo.models_file` to read another path. Each model is a key under `neo`:
 
 ```yaml

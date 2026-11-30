@@ -2,7 +2,7 @@
 #
 # Example Neo model registry.
 #
-# Copy to ~/.genwish/models.yaml, or point neo.models_file at this file.
+# Copy to ~/.config/genwish/models.yaml, or point neo.models_file at this file.
 # Every field is optional. usage and style are written as block scalars.
 
 neo:
