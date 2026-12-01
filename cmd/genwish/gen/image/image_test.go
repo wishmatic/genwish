@@ -28,29 +28,29 @@ func TestNewCommand(t *testing.T) {
 			}
 		}
 	})
-}
 
-func TestCommandsShowHelpWithoutAPrompt(t *testing.T) {
-	commands := map[string]func(cli.Deps) *cobra.Command{
-		"nano":  NewNanoCommand,
-		"neo":   NewNeoCommand,
-		"novel": NewNovelCommand,
-	}
+	t.Run("shows help without a prompt", func(t *testing.T) {
+		commands := map[string]func(cli.Deps) *cobra.Command{
+			"nano":  NewNanoCommand,
+			"neo":   NewNeoCommand,
+			"novel": NewNovelCommand,
+		}
 
-	for name, newCommand := range commands {
-		t.Run(name, func(t *testing.T) {
-			out := &bytes.Buffer{}
-			cmd := newCommand(cli.Deps{})
-			cmd.SetOut(out)
-			cmd.SetErr(&bytes.Buffer{})
+		for name, newCommand := range commands {
+			t.Run(name, func(t *testing.T) {
+				out := &bytes.Buffer{}
+				cmd := newCommand(cli.Deps{})
+				cmd.SetOut(out)
+				cmd.SetErr(&bytes.Buffer{})
 
-			if err := testutil.Run(t, cmd); err != nil {
-				t.Fatalf("Execute() error: %v", err)
-			}
+				if err := testutil.Run(t, cmd); err != nil {
+					t.Fatalf("Execute() error: %v", err)
+				}
 
-			if !strings.Contains(out.String(), "<prompt...>") {
-				t.Errorf("stdout = %q, want the prompt usage", out)
-			}
-		})
-	}
+				if !strings.Contains(out.String(), "<prompt...>") {
+					t.Errorf("stdout = %q, want the prompt usage", out)
+				}
+			})
+		}
+	})
 }

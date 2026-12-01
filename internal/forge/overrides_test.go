@@ -18,8 +18,15 @@ func TestEnsureSafetensors(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		if got := ensureSafetensors(tt.in); got != tt.want {
-			t.Errorf("ensureSafetensors(%q) = %q, want %q", tt.in, got, tt.want)
+		name := tt.in
+		if name == "" {
+			name = "an empty checkpoint"
 		}
+
+		t.Run(name, func(t *testing.T) {
+			if got := ensureSafetensors(tt.in); got != tt.want {
+				t.Errorf("ensureSafetensors(%q) = %q, want %q", tt.in, got, tt.want)
+			}
+		})
 	}
 }

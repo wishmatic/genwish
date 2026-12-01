@@ -12,34 +12,6 @@ import (
 
 const testKey = "nano-key-123"
 
-func TestNewRejectsAMissingKey(t *testing.T) {
-	if _, err := New(Config{BaseURL: "http://127.0.0.1:1"}); !errors.Is(err, ErrNoAPIKey) {
-		t.Errorf("New() error = %v, want ErrNoAPIKey", err)
-	}
-}
-
-func TestNewAppliesTheDefaultBaseURL(t *testing.T) {
-	c, err := New(Config{APIKey: testKey})
-	if err != nil {
-		t.Fatalf("New() error: %v", err)
-	}
-
-	if c.baseURL != DefaultBaseURL {
-		t.Errorf("baseURL = %q, want %q", c.baseURL, DefaultBaseURL)
-	}
-}
-
-func TestNewTrimsATrailingSlash(t *testing.T) {
-	c, err := New(Config{APIKey: testKey, BaseURL: "http://198.51.100.7:8080/"})
-	if err != nil {
-		t.Fatalf("New() error: %v", err)
-	}
-
-	if c.baseURL != "http://198.51.100.7:8080" {
-		t.Errorf("baseURL = %q, want the trailing slash dropped", c.baseURL)
-	}
-}
-
 func newTestClient(t *testing.T, baseURL string) *Client {
 	t.Helper()
 
@@ -128,4 +100,34 @@ func (r *recordedRequest) assertBodyOmits(t *testing.T, key string) {
 	if got, ok := r.body[key]; ok && got != nil {
 		t.Errorf("body[%q] = %v, want it omitted", key, got)
 	}
+}
+
+func TestNew(t *testing.T) {
+	t.Run("rejects a missing key", func(t *testing.T) {
+		if _, err := New(Config{BaseURL: "http://127.0.0.1:1"}); !errors.Is(err, ErrNoAPIKey) {
+			t.Errorf("New() error = %v, want ErrNoAPIKey", err)
+		}
+	})
+
+	t.Run("applies the default base URL", func(t *testing.T) {
+		c, err := New(Config{APIKey: testKey})
+		if err != nil {
+			t.Fatalf("New() error: %v", err)
+		}
+
+		if c.baseURL != DefaultBaseURL {
+			t.Errorf("baseURL = %q, want %q", c.baseURL, DefaultBaseURL)
+		}
+	})
+
+	t.Run("trims a trailing slash", func(t *testing.T) {
+		c, err := New(Config{APIKey: testKey, BaseURL: "http://198.51.100.7:8080/"})
+		if err != nil {
+			t.Fatalf("New() error: %v", err)
+		}
+
+		if c.baseURL != "http://198.51.100.7:8080" {
+			t.Errorf("baseURL = %q, want the trailing slash dropped", c.baseURL)
+		}
+	})
 }

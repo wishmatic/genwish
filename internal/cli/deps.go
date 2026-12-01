@@ -110,7 +110,7 @@ func NanoClient(deps Deps) (*nanogpt.Client, error) {
 
 	key, err := store.Load()
 	if errors.Is(err, credential.ErrNotFound) {
-		return nil, fmt.Errorf("not logged in: run `genwish login nano`")
+		return nil, fmt.Errorf("not logged in: run `genwish auth login nano`")
 	}
 	if err != nil {
 		return nil, fmt.Errorf("load API key: %w", err)
@@ -131,7 +131,7 @@ func NovelClient(deps Deps) (*novelai.Client, error) {
 
 	key, err := store.Load()
 	if errors.Is(err, credential.ErrNotFound) {
-		return nil, fmt.Errorf("not logged in: run `genwish login novel`")
+		return nil, fmt.Errorf("not logged in: run `genwish auth login novel`")
 	}
 	if err != nil {
 		return nil, fmt.Errorf("load API key: %w", err)

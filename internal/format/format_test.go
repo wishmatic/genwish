@@ -35,55 +35,23 @@ func TestParse(t *testing.T) {
 			}
 		})
 	}
-}
 
-func TestParseRejectsUnknown(t *testing.T) {
-	for _, in := range []string{"", "  ", "gif", "image/png"} {
-		t.Run(in, func(t *testing.T) {
-			_, err := Parse(in)
-			if err == nil {
-				t.Fatalf("Parse(%q) error = nil, want an error", in)
-			}
-
-			for _, want := range Names() {
-				if !strings.Contains(err.Error(), want) {
-					t.Errorf("error %q does not name %q", err, want)
+	t.Run("rejects unknown", func(t *testing.T) {
+		for _, in := range []string{"", "  ", "gif", "image/png"} {
+			t.Run(in, func(t *testing.T) {
+				_, err := Parse(in)
+				if err == nil {
+					t.Fatalf("Parse(%q) error = nil, want an error", in)
 				}
-			}
-		})
-	}
-}
 
-func TestMediaTypeAndExtension(t *testing.T) {
-	tests := map[Format]struct {
-		mediaType string
-		extension string
-	}{
-		PNG:  {mediaType: "image/png", extension: "png"},
-		JPEG: {mediaType: "image/jpeg", extension: "jpg"},
-		JXL:  {mediaType: "image/jxl", extension: "jxl"},
-		WebP: {mediaType: "image/webp", extension: "webp"},
-	}
-
-	for format, want := range tests {
-		if got := format.MediaType(); got != want.mediaType {
-			t.Errorf("%s MediaType() = %q, want %q", format, got, want.mediaType)
+				for _, want := range Names() {
+					if !strings.Contains(err.Error(), want) {
+						t.Errorf("error %q does not name %q", err, want)
+					}
+				}
+			})
 		}
-
-		if got := format.Extension(); got != want.extension {
-			t.Errorf("%s Extension() = %q, want %q", format, got, want.extension)
-		}
-	}
-
-	var unknown Format
-
-	if got := unknown.MediaType(); got != "" {
-		t.Errorf("zero MediaType() = %q, want empty", got)
-	}
-
-	if got := unknown.Extension(); got != "" {
-		t.Errorf("zero Extension() = %q, want empty", got)
-	}
+	})
 }
 
 func TestExtensionForMediaType(t *testing.T) {
@@ -97,31 +65,76 @@ func TestExtensionForMediaType(t *testing.T) {
 	}
 
 	for mediaType, want := range tests {
-		if got := ExtensionForMediaType(mediaType); got != want {
-			t.Errorf("ExtensionForMediaType(%q) = %q, want %q", mediaType, got, want)
+		name := mediaType
+		if name == "" {
+			name = "an empty media type"
 		}
+
+		t.Run(name, func(t *testing.T) {
+			if got := ExtensionForMediaType(mediaType); got != want {
+				t.Errorf("ExtensionForMediaType(%q) = %q, want %q", mediaType, got, want)
+			}
+		})
 	}
 }
 
 func TestNames(t *testing.T) {
-	want := []string{"png", "jpeg", "jxl", "webp"}
-	got := Names()
+	t.Run("lists every format", func(t *testing.T) {
+		want := []string{"png", "jpeg", "jxl", "webp"}
+		got := Names()
 
-	if len(got) != len(want) {
-		t.Fatalf("Names() = %v, want %v", got, want)
-	}
-
-	for i, name := range want {
-		if got[i] != name {
-			t.Errorf("Names()[%d] = %q, want %q", i, got[i], name)
+		if len(got) != len(want) {
+			t.Fatalf("Names() = %v, want %v", got, want)
 		}
-	}
 
-	if Default != WebP {
-		t.Errorf("Default = %q, want %q", Default, WebP)
-	}
+		for i, name := range want {
+			if got[i] != name {
+				t.Errorf("Names()[%d] = %q, want %q", i, got[i], name)
+			}
+		}
+	})
 
-	if Default.String() != "webp" {
-		t.Errorf("Default.String() = %q, want webp", Default.String())
-	}
+	t.Run("defaults to WebP", func(t *testing.T) {
+		if Default != WebP {
+			t.Errorf("Default = %q, want %q", Default, WebP)
+		}
+
+		if Default.String() != "webp" {
+			t.Errorf("Default.String() = %q, want webp", Default.String())
+		}
+	})
+}
+
+func TestFormat(t *testing.T) {
+	t.Run("reports the media type and extension", func(t *testing.T) {
+		tests := map[Format]struct {
+			mediaType string
+			extension string
+		}{
+			PNG:  {mediaType: "image/png", extension: "png"},
+			JPEG: {mediaType: "image/jpeg", extension: "jpg"},
+			JXL:  {mediaType: "image/jxl", extension: "jxl"},
+			WebP: {mediaType: "image/webp", extension: "webp"},
+		}
+
+		for format, want := range tests {
+			if got := format.MediaType(); got != want.mediaType {
+				t.Errorf("%s MediaType() = %q, want %q", format, got, want.mediaType)
+			}
+
+			if got := format.Extension(); got != want.extension {
+				t.Errorf("%s Extension() = %q, want %q", format, got, want.extension)
+			}
+		}
+
+		var unknown Format
+
+		if got := unknown.MediaType(); got != "" {
+			t.Errorf("zero MediaType() = %q, want empty", got)
+		}
+
+		if got := unknown.Extension(); got != "" {
+			t.Errorf("zero Extension() = %q, want empty", got)
+		}
+	})
 }

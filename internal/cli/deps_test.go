@@ -52,6 +52,15 @@ func TestOpenCredentials(t *testing.T) {
 			t.Error("OpenCredentials() did not return the injected store")
 		}
 	})
+
+	t.Run("reports a store error", func(t *testing.T) {
+		store := &memoryStore{loadErr: errors.New("keyring unavailable")}
+
+		_, err := NanoClient(Deps{Credentials: store})
+		if err == nil || !strings.Contains(err.Error(), "keyring unavailable") {
+			t.Errorf("NanoClient() error = %v, want the store failure", err)
+		}
+	})
 }
 
 func newTestClient(t *testing.T) *nanogpt.Client {
@@ -92,7 +101,7 @@ func TestNanoClient(t *testing.T) {
 
 	t.Run("reports a missing key", func(t *testing.T) {
 		_, err := NanoClient(Deps{Credentials: &memoryStore{}})
-		if err == nil || !strings.Contains(err.Error(), "genwish login nano") {
+		if err == nil || !strings.Contains(err.Error(), "genwish auth login nano") {
 			t.Errorf("NanoClient() error = %v, want a login hint", err)
 		}
 	})
@@ -144,7 +153,7 @@ func TestCatalogService(t *testing.T) {
 func TestNovelClient(t *testing.T) {
 	t.Run("reports a missing key", func(t *testing.T) {
 		_, err := NovelClient(Deps{Credentials: &memoryStore{}})
-		if err == nil || !strings.Contains(err.Error(), "genwish login novel") {
+		if err == nil || !strings.Contains(err.Error(), "genwish auth login novel") {
 			t.Errorf("NovelClient() error = %v, want a login hint", err)
 		}
 	})
@@ -159,13 +168,4 @@ func TestNovelClient(t *testing.T) {
 			t.Error("NovelClient() = nil, want a client")
 		}
 	})
-}
-
-func TestOpenCredentialsWithAStoreError(t *testing.T) {
-	store := &memoryStore{loadErr: errors.New("keyring unavailable")}
-
-	_, err := NanoClient(Deps{Credentials: store})
-	if err == nil || !strings.Contains(err.Error(), "keyring unavailable") {
-		t.Errorf("NanoClient() error = %v, want the store failure", err)
-	}
 }

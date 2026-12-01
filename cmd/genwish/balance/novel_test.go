@@ -44,7 +44,7 @@ func TestRunNovel(t *testing.T) {
 		}
 
 		err := RunNovel(context.Background(), deps)
-		if err == nil || !strings.Contains(err.Error(), "genwish login novel") {
+		if err == nil || !strings.Contains(err.Error(), "genwish auth login novel") {
 			t.Errorf("RunNovel() error = %v, want a login hint", err)
 		}
 	})

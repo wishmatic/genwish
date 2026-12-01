@@ -8,205 +8,207 @@ import (
 	"testing"
 )
 
-func TestTxt2ImgRequest(t *testing.T) {
-	server, captured := newGenerateServer(
-		t,
-		encodeFrame(
+func TestTxt2Img(t *testing.T) {
+	t.Run("sends the request", func(t *testing.T) {
+		server, captured := newGenerateServer(
 			t,
-			map[string]any{
-				"event_type": "final",
-				"image":      []byte("png"),
+			encodeFrame(
+				t,
+				map[string]any{
+					"event_type": "final",
+					"image":      []byte("png"),
+				},
+			),
+		)
+
+		client := New(server.URL, "sk-test")
+
+		images, err := client.txt2img(
+			context.Background(),
+			txt2imgRequest{
+				Model:  "nai-diffusion-5-full",
+				Prompt: "a cat",
+				Steps:  23,
+				Width:  832,
+				Height: 1216,
+				Scale:  5,
+				Seed:   42,
 			},
-		),
-	)
+		)
+		if err != nil {
+			t.Fatalf("txt2img() error: %v", err)
+		}
 
-	client := New(server.URL, "sk-test")
+		if len(images) != 1 || string(images[0]) != "png" {
+			t.Fatalf("images = %q, want one png", images)
+		}
 
-	images, err := client.txt2img(
-		context.Background(),
-		txt2imgRequest{
-			Model:  "nai-diffusion-5-full",
-			Prompt: "a cat",
-			Steps:  23,
-			Width:  832,
-			Height: 1216,
-			Scale:  5,
-			Seed:   42,
-		},
-	)
-	if err != nil {
-		t.Fatalf("txt2img() error: %v", err)
-	}
+		if captured.path != "/ai/generate-image-stream" {
+			t.Errorf("path = %q, want /ai/generate-image-stream", captured.path)
+		}
 
-	if len(images) != 1 || string(images[0]) != "png" {
-		t.Fatalf("images = %q, want one png", images)
-	}
+		if captured.authorization != "Bearer sk-test" {
+			t.Errorf("authorization = %q, want Bearer sk-test", captured.authorization)
+		}
 
-	if captured.path != "/ai/generate-image-stream" {
-		t.Errorf("path = %q, want /ai/generate-image-stream", captured.path)
-	}
+		if captured.contentType != "application/json" {
+			t.Errorf("content type = %q, want application/json", captured.contentType)
+		}
 
-	if captured.authorization != "Bearer sk-test" {
-		t.Errorf("authorization = %q, want Bearer sk-test", captured.authorization)
-	}
+		body := decodeJSON(t, captured.body)
 
-	if captured.contentType != "application/json" {
-		t.Errorf("content type = %q, want application/json", captured.contentType)
-	}
+		if body["action"] != "generate" {
+			t.Errorf("action = %v, want generate", body["action"])
+		}
 
-	body := decodeJSON(t, captured.body)
+		if body["model"] != "nai-diffusion-5-full" {
+			t.Errorf("model = %v, want nai-diffusion-5-full", body["model"])
+		}
 
-	if body["action"] != "generate" {
-		t.Errorf("action = %v, want generate", body["action"])
-	}
+		if body["input"] != "a cat" {
+			t.Errorf("input = %v, want a cat", body["input"])
+		}
 
-	if body["model"] != "nai-diffusion-5-full" {
-		t.Errorf("model = %v, want nai-diffusion-5-full", body["model"])
-	}
+		params := nestedMap(t, body, "parameters")
 
-	if body["input"] != "a cat" {
-		t.Errorf("input = %v, want a cat", body["input"])
-	}
+		if params["stream"] != "msgpack" {
+			t.Errorf("stream = %v, want msgpack", params["stream"])
+		}
 
-	params := nestedMap(t, body, "parameters")
+		if got := asFloat(t, params, "width"); got != 832 {
+			t.Errorf("width = %v, want 832", got)
+		}
 
-	if params["stream"] != "msgpack" {
-		t.Errorf("stream = %v, want msgpack", params["stream"])
-	}
+		if got := asFloat(t, params, "height"); got != 1216 {
+			t.Errorf("height = %v, want 1216", got)
+		}
 
-	if got := asFloat(t, params, "width"); got != 832 {
-		t.Errorf("width = %v, want 832", got)
-	}
+		if got := asFloat(t, params, "steps"); got != 23 {
+			t.Errorf("steps = %v, want 23", got)
+		}
 
-	if got := asFloat(t, params, "height"); got != 1216 {
-		t.Errorf("height = %v, want 1216", got)
-	}
+		if got := asFloat(t, params, "scale"); got != 5 {
+			t.Errorf("scale = %v, want 5", got)
+		}
 
-	if got := asFloat(t, params, "steps"); got != 23 {
-		t.Errorf("steps = %v, want 23", got)
-	}
+		if got := asFloat(t, params, "seed"); got != 42 {
+			t.Errorf("seed = %v, want 42", got)
+		}
 
-	if got := asFloat(t, params, "scale"); got != 5 {
-		t.Errorf("scale = %v, want 5", got)
-	}
+		caption := nestedMap(t, nestedMap(t, params, "v4_prompt"), "caption")
+		if caption["base_caption"] != "a cat" {
+			t.Errorf("v4_prompt caption = %v, want a cat", caption["base_caption"])
+		}
+	})
 
-	if got := asFloat(t, params, "seed"); got != 42 {
-		t.Errorf("seed = %v, want 42", got)
-	}
-
-	caption := nestedMap(t, nestedMap(t, params, "v4_prompt"), "caption")
-	if caption["base_caption"] != "a cat" {
-		t.Errorf("v4_prompt caption = %v, want a cat", caption["base_caption"])
-	}
-}
-
-func TestTxt2ImgRoundsDimensions(t *testing.T) {
-	server, captured := newGenerateServer(
-		t,
-		encodeFrame(
+	t.Run("rounds the dimensions", func(t *testing.T) {
+		server, captured := newGenerateServer(
 			t,
-			map[string]any{
-				"event_type": "final",
-				"image":      []byte("png"),
+			encodeFrame(
+				t,
+				map[string]any{
+					"event_type": "final",
+					"image":      []byte("png"),
+				},
+			),
+		)
+
+		client := New(server.URL, "sk-test")
+
+		if _, err := client.txt2img(
+			context.Background(),
+			txt2imgRequest{
+				Model:  "nai-diffusion-5-full",
+				Width:  833,
+				Height: 1217,
 			},
-		),
-	)
+		); err != nil {
+			t.Fatalf("txt2img() error: %v", err)
+		}
 
-	client := New(server.URL, "sk-test")
+		params := nestedMap(t, decodeJSON(t, captured.body), "parameters")
 
-	if _, err := client.txt2img(
-		context.Background(),
-		txt2imgRequest{
-			Model:  "nai-diffusion-5-full",
-			Width:  833,
-			Height: 1217,
-		},
-	); err != nil {
-		t.Fatalf("txt2img() error: %v", err)
-	}
+		if got := asFloat(t, params, "width"); got != 896 {
+			t.Errorf("width = %v, want 896", got)
+		}
 
-	params := nestedMap(t, decodeJSON(t, captured.body), "parameters")
+		if got := asFloat(t, params, "height"); got != 1280 {
+			t.Errorf("height = %v, want 1280", got)
+		}
+	})
 
-	if got := asFloat(t, params, "width"); got != 896 {
-		t.Errorf("width = %v, want 896", got)
-	}
+	t.Run("rejects bad dimensions", func(t *testing.T) {
+		client := New("http://example.com", "sk-test")
 
-	if got := asFloat(t, params, "height"); got != 1280 {
-		t.Errorf("height = %v, want 1280", got)
-	}
-}
+		if _, err := client.txt2img(
+			context.Background(),
+			txt2imgRequest{
+				Model:  "nai-diffusion-5-full",
+				Width:  4096,
+				Height: 4096,
+			},
+		); err == nil {
+			t.Fatal("txt2img() error = nil, want an error")
+		}
+	})
 
-func TestTxt2ImgRejectsBadDimensions(t *testing.T) {
-	client := New("http://example.com", "sk-test")
+	t.Run("reports an HTTP error", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte("boom"))
+		}))
 
-	if _, err := client.txt2img(
-		context.Background(),
-		txt2imgRequest{
-			Model:  "nai-diffusion-5-full",
-			Width:  4096,
-			Height: 4096,
-		},
-	); err == nil {
-		t.Fatal("txt2img() error = nil, want an error")
-	}
-}
+		t.Cleanup(server.Close)
 
-func TestTxt2ImgHTTPError(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte("boom"))
-	}))
+		client := New(server.URL, "sk-test")
 
-	t.Cleanup(server.Close)
+		_, err := client.txt2img(
+			context.Background(),
+			txt2imgRequest{
+				Model:  "nai-diffusion-5-full",
+				Width:  512,
+				Height: 512,
+			},
+		)
+		if err == nil {
+			t.Fatal("txt2img() error = nil, want an error")
+		}
 
-	client := New(server.URL, "sk-test")
+		if !strings.Contains(err.Error(), "500") {
+			t.Errorf("error = %q, want the status", err.Error())
+		}
 
-	_, err := client.txt2img(
-		context.Background(),
-		txt2imgRequest{
-			Model:  "nai-diffusion-5-full",
-			Width:  512,
-			Height: 512,
-		},
-	)
-	if err == nil {
-		t.Fatal("txt2img() error = nil, want an error")
-	}
+		if !strings.Contains(err.Error(), "boom") {
+			t.Errorf("error = %q, want the body", err.Error())
+		}
+	})
 
-	if !strings.Contains(err.Error(), "500") {
-		t.Errorf("error = %q, want the status", err.Error())
-	}
-
-	if !strings.Contains(err.Error(), "boom") {
-		t.Errorf("error = %q, want the body", err.Error())
-	}
-}
-
-func TestTxt2ImgContextCancelled(t *testing.T) {
-	server, _ := newGenerateServer(
-		t,
-		encodeFrame(
+	t.Run("honors a cancelled context", func(t *testing.T) {
+		server, _ := newGenerateServer(
 			t,
-			map[string]any{
-				"event_type": "final",
-				"image":      []byte("png"),
+			encodeFrame(
+				t,
+				map[string]any{
+					"event_type": "final",
+					"image":      []byte("png"),
+				},
+			),
+		)
+
+		client := New(server.URL, "sk-test")
+
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+
+		if _, err := client.txt2img(
+			ctx,
+			txt2imgRequest{
+				Model:  "nai-diffusion-5-full",
+				Width:  512,
+				Height: 512,
 			},
-		),
-	)
-
-	client := New(server.URL, "sk-test")
-
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-
-	if _, err := client.txt2img(
-		ctx,
-		txt2imgRequest{
-			Model:  "nai-diffusion-5-full",
-			Width:  512,
-			Height: 512,
-		},
-	); err == nil {
-		t.Fatal("txt2img() error = nil, want an error")
-	}
+		); err == nil {
+			t.Fatal("txt2img() error = nil, want an error")
+		}
+	})
 }

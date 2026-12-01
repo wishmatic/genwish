@@ -44,6 +44,12 @@ func TestParse(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("rejects Danbooru", func(t *testing.T) {
+		if _, err := Parse("danbooru"); err == nil {
+			t.Error("Parse(danbooru) error = nil, want the generation providers only")
+		}
+	})
 }
 
 func TestParseBalance(t *testing.T) {
@@ -79,10 +85,4 @@ func TestParseCredential(t *testing.T) {
 			t.Error("ParseCredential(neo) error = nil, want an error")
 		}
 	})
-}
-
-func TestParseRejectsDanbooru(t *testing.T) {
-	if _, err := Parse("danbooru"); err == nil {
-		t.Error("Parse(danbooru) error = nil, want the generation providers only")
-	}
 }

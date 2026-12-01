@@ -1,6 +1,6 @@
 # Configuration
 
-`genwish` reads a YAML config file. Credentials come from `genwish login`.
+`genwish` reads a YAML config file. Credentials come from `genwish auth login`.
 
 ## Config file
 

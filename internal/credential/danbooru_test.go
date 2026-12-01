@@ -76,26 +76,28 @@ func TestDanbooruCredentials(t *testing.T) {
 }
 
 func TestDanbooruFileStore(t *testing.T) {
-	store := NewFileStoreAt(filepath.Join(t.TempDir(), "danbooru"))
+	t.Run("round trips the credentials", func(t *testing.T) {
+		store := NewFileStoreAt(filepath.Join(t.TempDir(), "danbooru"))
 
-	if err := SaveDanbooru(store, DanbooruCredentials{Login: "user", APIKey: "key"}); err != nil {
-		t.Fatalf("SaveDanbooru() error: %v", err)
-	}
+		if err := SaveDanbooru(store, DanbooruCredentials{Login: "user", APIKey: "key"}); err != nil {
+			t.Fatalf("SaveDanbooru() error: %v", err)
+		}
 
-	got, err := LoadDanbooru(store)
-	if err != nil {
-		t.Fatalf("LoadDanbooru() error: %v", err)
-	}
+		got, err := LoadDanbooru(store)
+		if err != nil {
+			t.Fatalf("LoadDanbooru() error: %v", err)
+		}
 
-	if got.Login != "user" || got.APIKey != "key" {
-		t.Errorf("LoadDanbooru() = %+v, want user and key", got)
-	}
+		if got.Login != "user" || got.APIKey != "key" {
+			t.Errorf("LoadDanbooru() = %+v, want user and key", got)
+		}
 
-	if err := store.Delete(); err != nil {
-		t.Fatalf("Delete() error: %v", err)
-	}
+		if err := store.Delete(); err != nil {
+			t.Fatalf("Delete() error: %v", err)
+		}
 
-	if _, err := LoadDanbooru(store); !errors.Is(err, ErrNotFound) {
-		t.Errorf("LoadDanbooru() after Delete error = %v, want ErrNotFound", err)
-	}
+		if _, err := LoadDanbooru(store); !errors.Is(err, ErrNotFound) {
+			t.Errorf("LoadDanbooru() after Delete error = %v, want ErrNotFound", err)
+		}
+	})
 }

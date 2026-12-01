@@ -203,51 +203,6 @@ neo:
 	})
 }
 
-func TestRegistryIDs(t *testing.T) {
-	t.Run("sorts the ids", func(t *testing.T) {
-		registry, err := Parse([]byte("neo:\n  zeta: {}\n  alpha: {}\n  mid: {}\n"))
-		if err != nil {
-			t.Fatalf("Parse() error: %v", err)
-		}
-
-		if !slices.Equal(registry.IDs(), []string{"alpha", "mid", "zeta"}) {
-			t.Errorf("IDs() = %v, want sorted ids", registry.IDs())
-		}
-	})
-}
-
-func TestRegistryMatch(t *testing.T) {
-	registry, err := Parse([]byte(`
-neo:
-  krea:
-    checkpoint: hyphoria_v002.safetensors
-  illustrious:
-    checkpoint: illustrious_v1.safetensors
-`))
-	if err != nil {
-		t.Fatalf("Parse() error: %v", err)
-	}
-
-	tests := map[string]struct {
-		value string
-		want  string
-	}{
-		"by id":         {value: "krea", want: "hyphoria_v002.safetensors"},
-		"by checkpoint": {value: "illustrious_v1.safetensors", want: "illustrious_v1.safetensors"},
-		"absent":        {value: "unknown.safetensors", want: ""},
-	}
-
-	for name, tt := range tests {
-		t.Run(name, func(t *testing.T) {
-			model, ok := registry.Match(tt.value)
-
-			if ok != (tt.want != "") || model.Checkpoint != tt.want {
-				t.Errorf("Match(%q) = %+v, %t, want checkpoint %q", tt.value, model, ok, tt.want)
-			}
-		})
-	}
-}
-
 func containsAll(value string, parts ...string) bool {
 	for _, part := range parts {
 		if !strings.Contains(value, part) {
@@ -256,4 +211,51 @@ func containsAll(value string, parts ...string) bool {
 	}
 
 	return true
+}
+
+func TestRegistry(t *testing.T) {
+	t.Run("lists its IDs", func(t *testing.T) {
+		t.Run("sorts the ids", func(t *testing.T) {
+			registry, err := Parse([]byte("neo:\n  zeta: {}\n  alpha: {}\n  mid: {}\n"))
+			if err != nil {
+				t.Fatalf("Parse() error: %v", err)
+			}
+
+			if !slices.Equal(registry.IDs(), []string{"alpha", "mid", "zeta"}) {
+				t.Errorf("IDs() = %v, want sorted ids", registry.IDs())
+			}
+		})
+	})
+
+	t.Run("matches an ID or checkpoint", func(t *testing.T) {
+		registry, err := Parse([]byte(`
+neo:
+  krea:
+    checkpoint: hyphoria_v002.safetensors
+  illustrious:
+    checkpoint: illustrious_v1.safetensors
+`))
+		if err != nil {
+			t.Fatalf("Parse() error: %v", err)
+		}
+
+		tests := map[string]struct {
+			value string
+			want  string
+		}{
+			"by id":         {value: "krea", want: "hyphoria_v002.safetensors"},
+			"by checkpoint": {value: "illustrious_v1.safetensors", want: "illustrious_v1.safetensors"},
+			"absent":        {value: "unknown.safetensors", want: ""},
+		}
+
+		for name, tt := range tests {
+			t.Run(name, func(t *testing.T) {
+				model, ok := registry.Match(tt.value)
+
+				if ok != (tt.want != "") || model.Checkpoint != tt.want {
+					t.Errorf("Match(%q) = %+v, %t, want checkpoint %q", tt.value, model, ok, tt.want)
+				}
+			})
+		}
+	})
 }
