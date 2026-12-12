@@ -14,6 +14,13 @@ const (
 	gridStep         = 8
 )
 
+// CharacterPrompt is one character's tags in a multi-character generation. NovelAI places the
+// characters in the order they are given.
+type CharacterPrompt struct {
+	Prompt         string
+	NegativePrompt string
+}
+
 // GenerateRequest is one generation to run. An unset InitImage generates from the prompt alone; a
 // set one transforms that image instead, which is also the only case that reads Strength and Noise.
 // Width and Height at 0 come from the init image, or default to 512 each without one.
@@ -32,6 +39,8 @@ type GenerateRequest struct {
 
 	Strength float64
 	Noise    float64
+
+	Characters []CharacterPrompt
 
 	Seed int
 }
@@ -54,6 +63,7 @@ func (c *Client) Generate(ctx context.Context, req GenerateRequest) ([][]byte, e
 				Width:          width,
 				Height:         height,
 				Scale:          req.Scale,
+				Characters:     req.Characters,
 				Seed:           req.Seed,
 			},
 		)
@@ -75,6 +85,7 @@ func (c *Client) Generate(ctx context.Context, req GenerateRequest) ([][]byte, e
 			Width:          width,
 			Height:         height,
 			Scale:          req.Scale,
+			Characters:     req.Characters,
 			Seed:           req.Seed,
 			InitImage:      req.InitImage,
 			Strength:       strength,

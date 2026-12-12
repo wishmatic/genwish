@@ -75,6 +75,17 @@ func nestedMap(t *testing.T, parent map[string]any, key string) map[string]any {
 	return value
 }
 
+func asSlice(t *testing.T, parent map[string]any, key string) []any {
+	t.Helper()
+
+	value, ok := parent[key].([]any)
+	if !ok {
+		t.Fatalf("%s = %T, want a slice", key, parent[key])
+	}
+
+	return value
+}
+
 func asFloat(t *testing.T, parent map[string]any, key string) float64 {
 	t.Helper()
 

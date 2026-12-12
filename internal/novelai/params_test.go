@@ -83,6 +83,63 @@ func TestBaseParams(t *testing.T) {
 		}
 	})
 
+	t.Run("sends character prompts", func(t *testing.T) {
+		params := marshalParams(
+			t,
+			baseParams(paramsInput{
+				Prompt: "2girls",
+				Characters: []CharacterPrompt{
+					{Prompt: "girl, red hair", NegativePrompt: "hat"},
+					{Prompt: "girl, blonde hair"},
+				},
+			}),
+		)
+
+		characters := asSlice(t, params, "characterPrompts")
+		if len(characters) != 2 {
+			t.Fatalf("characterPrompts = %v, want two", characters)
+		}
+
+		first := characters[0].(map[string]any)
+		if first["prompt"] != "girl, red hair" {
+			t.Errorf("prompt = %v, want girl, red hair", first["prompt"])
+		}
+
+		if first["uc"] != "hat" {
+			t.Errorf("uc = %v, want hat", first["uc"])
+		}
+
+		if first["enabled"] != true {
+			t.Errorf("enabled = %v, want true", first["enabled"])
+		}
+
+		caption := nestedMap(t, nestedMap(t, params, "v4_prompt"), "caption")
+		captions := asSlice(t, caption, "char_captions")
+		if len(captions) != 2 {
+			t.Fatalf("char_captions = %v, want two", captions)
+		}
+
+		if captions[1].(map[string]any)["char_caption"] != "girl, blonde hair" {
+			t.Errorf(
+				"second char_caption = %v, want girl, blonde hair",
+				captions[1].(map[string]any)["char_caption"],
+			)
+		}
+
+		negativeCaption := nestedMap(t, nestedMap(t, params, "v4_negative_prompt"), "caption")
+		negativeCaptions := asSlice(t, negativeCaption, "char_captions")
+		if len(negativeCaptions) != 2 {
+			t.Fatalf("negative char_captions = %v, want two", negativeCaptions)
+		}
+
+		if negativeCaptions[1].(map[string]any)["char_caption"] != "" {
+			t.Errorf(
+				"second negative char_caption = %v, want empty",
+				negativeCaptions[1].(map[string]any)["char_caption"],
+			)
+		}
+	})
+
 	t.Run("honors the overrides", func(t *testing.T) {
 		params := marshalParams(
 			t,

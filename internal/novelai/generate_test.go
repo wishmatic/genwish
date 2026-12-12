@@ -65,6 +65,35 @@ func TestGenerate(t *testing.T) {
 		}
 	})
 
+	t.Run("sends character prompts", func(t *testing.T) {
+		server, captured := newGenerateServer(t, newGenerateFrame(t))
+
+		if _, err := New(server.URL, "sk-test").Generate(
+			context.Background(),
+			GenerateRequest{
+				Model:  "nai-diffusion-5-full",
+				Prompt: "2girls",
+				Characters: []CharacterPrompt{
+					{Prompt: "girl, red hair"},
+					{Prompt: "girl, blonde hair", NegativePrompt: "hat"},
+				},
+			},
+		); err != nil {
+			t.Fatalf("Generate() error: %v", err)
+		}
+
+		params := nestedMap(t, decodeJSON(t, captured.body), "parameters")
+
+		if got := len(asSlice(t, params, "characterPrompts")); got != 2 {
+			t.Errorf("characterPrompts = %d, want 2", got)
+		}
+
+		caption := nestedMap(t, nestedMap(t, params, "v4_prompt"), "caption")
+		if got := len(asSlice(t, caption, "char_captions")); got != 2 {
+			t.Errorf("char_captions = %d, want 2", got)
+		}
+	})
+
 	t.Run("generates img2img with an init image", func(t *testing.T) {
 		server, captured := newGenerateServer(t, newGenerateFrame(t))
 

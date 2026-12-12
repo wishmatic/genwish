@@ -32,6 +32,8 @@ func NewNovelCommand(deps cli.Deps) *cobra.Command {
 		initImage         string
 		denoisingStrength float64
 		noise             float64
+		characterPrompts  []string
+		characterNegative []string
 		outputFormat      string
 		out               string
 	)
@@ -52,6 +54,11 @@ func NewNovelCommand(deps cli.Deps) *cobra.Command {
 
 			if strings.TrimSpace(model) == "" {
 				return errors.New("novelai: --model must not be empty")
+			}
+
+			characters, err := novelCharacters(characterPrompts, characterNegative)
+			if err != nil {
+				return err
 			}
 
 			cfg, err := cli.ResolveConfig(deps)
@@ -91,6 +98,8 @@ func NewNovelCommand(deps cli.Deps) *cobra.Command {
 
 					Strength: denoisingStrength,
 					Noise:    noise,
+
+					Characters: characters,
 
 					Seed: seed,
 				},
@@ -151,6 +160,18 @@ func NewNovelCommand(deps cli.Deps) *cobra.Command {
 		"how much of the init image to change",
 	)
 	cmd.Flags().Float64Var(&noise, "noise", 0, "extra image noise; only used with an init image")
+	cmd.Flags().StringArrayVar(
+		&characterPrompts,
+		"character-prompt",
+		nil,
+		"tags for one character, separate from the prompt; repeatable",
+	)
+	cmd.Flags().StringArrayVar(
+		&characterNegative,
+		"character-negative-prompt",
+		nil,
+		"undesired tags for the character at the same position as --character-prompt; repeatable",
+	)
 	cmd.Flags().StringVar(
 		&outputFormat,
 		"format",
@@ -167,6 +188,35 @@ func NewNovelCommand(deps cli.Deps) *cobra.Command {
 	cli.SetConfigDefault(cmd, "out", "output.path")
 
 	return cmd
+}
+
+// novelCharacters pairs each character prompt with the negative prompt at the same position.
+// Negative prompts may be omitted, but not outnumber the character prompts.
+func novelCharacters(prompts, negativePrompts []string) ([]novelai.CharacterPrompt, error) {
+	if len(negativePrompts) > len(prompts) {
+		return nil, fmt.Errorf(
+			"novelai: %d --character-negative-prompt values for %d --character-prompt values",
+			len(negativePrompts),
+			len(prompts),
+		)
+	}
+
+	characters := make([]novelai.CharacterPrompt, 0, len(prompts))
+
+	for index, prompt := range prompts {
+		if strings.TrimSpace(prompt) == "" {
+			return nil, fmt.Errorf("novelai: --character-prompt %d must not be empty", index+1)
+		}
+
+		character := novelai.CharacterPrompt{Prompt: prompt}
+		if index < len(negativePrompts) {
+			character.NegativePrompt = negativePrompts[index]
+		}
+
+		characters = append(characters, character)
+	}
+
+	return characters, nil
 }
 
 func readNovelInitImage(cmd *cobra.Command, deps cli.Deps, address string) ([]byte, error) {

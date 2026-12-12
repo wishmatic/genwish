@@ -35,6 +35,9 @@ Flags:
 
 - `--model` (`nai-diffusion-5-full`): NovelAI model id; must not be empty.
 - `--negative-prompt` (provider default): things to avoid.
+- `--character-prompt` (empty): tags for one character, separate from the base prompt; repeatable.
+- `--character-negative-prompt` (empty): things to avoid for the character at the same position as the
+  matching `--character-prompt`; repeatable.
 - `--sampler-name` (`k_euler_ancestral`): NovelAI sampler.
 - `--steps` (`20`): sampling steps.
 - `--width` / `--height` (`0`): output size; 0 uses 512 or the init image's size.
@@ -47,6 +50,20 @@ Flags:
 - `--out` (`output.path`): base output directory.
 
 Images are written under `<out>/images/<date>/<uuid>.<ext>`.
+
+`--character-prompt` fills NovelAI's multi-character prompting fields. The base prompt describes the
+scene, and each character prompt describes one character, for example:
+
+```sh
+genwish gen image novel "2girls, indoors, sunset" \
+  --character-prompt "girl, red hair, blue dress" \
+  --character-prompt "girl, blonde hair, school uniform" \
+  --character-negative-prompt "hat" \
+  --out ./media
+```
+
+Character prompts are placed in the order given. Negative prompts pair with character prompts by
+position; leave them out to give a character no undesired tags. V5 accepts up to 22 characters.
 
 ## Models
 

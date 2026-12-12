@@ -11,6 +11,7 @@ type txt2imgRequest struct {
 	Width          int
 	Height         int
 	Scale          float64
+	Characters     []CharacterPrompt
 	Seed           int
 }
 
@@ -28,6 +29,7 @@ func (c *Client) txt2img(ctx context.Context, req txt2imgRequest) ([][]byte, err
 		Width:          width,
 		Height:         height,
 		Scale:          req.Scale,
+		Characters:     req.Characters,
 		Seed:           c.resolveSeed(req.Seed),
 	})
 	params["stream"] = streamMsgpack
