@@ -1,10 +1,12 @@
 package utils
 
 import (
+	"encoding/base64"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -45,8 +47,26 @@ func TestParseProxyURL(t *testing.T) {
 	})
 
 	t.Run("accepts an https proxy with credentials", func(t *testing.T) {
-		if _, err := ParseProxyURL("https://user:pass@proxy.example:8443"); err != nil {
+		u, err := ParseProxyURL("https://user:pass@proxy.example:8443")
+		if err != nil {
 			t.Fatalf("ParseProxyURL() error: %v", err)
+		}
+
+		username := u.User.Username()
+		password, ok := u.User.Password()
+		if username != "user" || !ok || password != "pass" {
+			t.Errorf("userinfo = %q/%q/%v, want user and pass", username, password, ok)
+		}
+	})
+
+	t.Run("redacts credentials in validation errors", func(t *testing.T) {
+		_, err := ParseProxyURL("socks5://user:secret@proxy.example:1080")
+		if err == nil {
+			t.Fatal("ParseProxyURL() error = nil, want the invalid scheme")
+		}
+
+		if strings.Contains(err.Error(), "secret") {
+			t.Errorf("ParseProxyURL() error leaked the password: %v", err)
 		}
 	})
 
@@ -105,6 +125,54 @@ func TestNewHTTPClient(t *testing.T) {
 
 		if gotHost != "upstream.invalid" || gotPath != "/some/path" {
 			t.Errorf("proxy saw host %q path %q, want upstream.invalid /some/path", gotHost, gotPath)
+		}
+	})
+
+	t.Run("sends proxy credentials", func(t *testing.T) {
+		const username = "user"
+		const password = "p@ss:word"
+
+		wantAuth := "Basic " + base64.StdEncoding.EncodeToString(
+			[]byte(username+":"+password),
+		)
+
+		proxyServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if got := r.Header.Get("Proxy-Authorization"); got != wantAuth {
+				w.WriteHeader(http.StatusProxyAuthRequired)
+				_, _ = w.Write([]byte("bad proxy credentials"))
+
+				return
+			}
+
+			_, _ = w.Write([]byte("authenticated"))
+		}))
+		t.Cleanup(proxyServer.Close)
+
+		proxyURL, err := url.Parse(proxyServer.URL)
+		if err != nil {
+			t.Fatalf("Parse() error: %v", err)
+		}
+
+		proxyURL.User = url.UserPassword(username, password)
+
+		client, err := NewHTTPClient(proxyURL.String(), 0)
+		if err != nil {
+			t.Fatalf("NewHTTPClient() error: %v", err)
+		}
+
+		resp, err := client.Get("http://upstream.invalid/")
+		if err != nil {
+			t.Fatalf("Get() error: %v", err)
+		}
+		defer resp.Body.Close()
+
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatalf("ReadAll() error: %v", err)
+		}
+
+		if string(body) != "authenticated" {
+			t.Errorf("body = %q, want authenticated", body)
 		}
 	})
 

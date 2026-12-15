@@ -34,7 +34,9 @@ booru:
 
 - `proxy` (string, default empty): HTTP proxy URL for NanoGPT, NovelAI, and Danbooru API requests.
   When set, `genwish auth login` is disabled, stored credentials are not read, and provider clients
-  send requests through this proxy. Transport failures name the proxy and its error. HTTPS proxies
+  send requests through this proxy. Transport failures name the proxy and its error. Proxy
+  authentication is passed in the URL (`http://user:password@host:port`); percent-encode reserved
+  characters in the username or password, and the password is redacted from errors. HTTPS proxies
   that need to add headers must terminate TLS and be trusted by the system certificate store or
   `SSL_CERT_FILE`.
 - `output.format` (string, default `webp`): `png`, `jpeg`, `jxl`, or `webp`.

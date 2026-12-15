@@ -17,8 +17,9 @@ func IsHTTP(s string) bool {
 }
 
 // ParseProxyURL validates an HTTP proxy URL.
-// 
+//
 // Proxy URLs are used as written, so only http and https are accepted and a host is required.
+// Userinfo in the URL is proxy authentication in the standard "user:password@" form.
 func ParseProxyURL(raw string) (*url.URL, error) {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
@@ -27,18 +28,43 @@ func ParseProxyURL(raw string) (*url.URL, error) {
 
 	u, err := url.Parse(trimmed)
 	if err != nil {
-		return nil, fmt.Errorf("proxy URL %q must be an http or https URL: %w", trimmed, err)
+		return nil, fmt.Errorf(
+			"proxy URL %q must be an http or https URL: %w",
+			redactProxyInput(trimmed),
+			err,
+		)
 	}
 
 	if scheme := strings.ToLower(u.Scheme); scheme != "http" && scheme != "https" {
-		return nil, fmt.Errorf("proxy URL %q must use http or https", trimmed)
+		return nil, fmt.Errorf("proxy URL %s must use http or https", u.Redacted())
 	}
 
 	if u.Hostname() == "" {
-		return nil, fmt.Errorf("proxy URL %q is missing a host", trimmed)
+		return nil, fmt.Errorf("proxy URL %s is missing a host", u.Redacted())
 	}
 
 	return u, nil
+}
+
+// redactProxyInput removes any userinfo from a proxy URL that did not parse, so an error message
+// never prints a proxy password.
+func redactProxyInput(raw string) string {
+	schemeEnd := strings.Index(raw, "://")
+	if schemeEnd < 0 {
+		return raw
+	}
+
+	authority := raw[schemeEnd+3:]
+	if authorityEnd := strings.IndexAny(authority, "/?#"); authorityEnd >= 0 {
+		authority = authority[:authorityEnd]
+	}
+
+	at := strings.LastIndex(authority, "@")
+	if at < 0 {
+		return raw
+	}
+
+	return raw[:schemeEnd+3] + "xxxxx@" + raw[schemeEnd+3+at+1:]
 }
 
 type proxyTransport struct {

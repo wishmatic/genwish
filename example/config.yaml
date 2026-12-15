@@ -4,8 +4,11 @@
 # Every value below is the built-in default.
 
 # Optional HTTP proxy URL for provider API requests.
+#
 # When set, login is disabled, stored credentials are not read, and provider
 # requests are sent through this proxy.
+#
+# E.g., proxy: http://user:password@127.0.0.1:8080
 proxy: ""
 
 output:

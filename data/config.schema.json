@@ -63,7 +63,7 @@
 		},
 		"proxy": {
 			"type": "string",
-			"description": "Optional HTTP proxy URL for provider API requests. When set, login is disabled and stored credentials are not read."
+			"description": "Optional HTTP proxy URL for provider API requests, optionally with user:password@ userinfo for proxy authentication. When set, login is disabled and stored credentials are not read."
 		}
 	}
 }

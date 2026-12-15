@@ -74,7 +74,7 @@ func TestLoad(t *testing.T) {
 		home := setHome(t)
 
 		path := writeConfig(t, `
-proxy: http://127.0.0.1:8080
+proxy: http://user:secret@127.0.0.1:8080
 
 output:
   format: png
@@ -110,8 +110,8 @@ booru:
 			t.Errorf("RateLimit = %+v, want the configured limits", rate)
 		}
 
-		if cfg.Proxy != "http://127.0.0.1:8080" {
-			t.Errorf("Proxy = %q, want the configured proxy", cfg.Proxy)
+		if cfg.Proxy != "http://user:secret@127.0.0.1:8080" {
+			t.Errorf("Proxy = %q, want the configured proxy with credentials", cfg.Proxy)
 		}
 	})
 
@@ -193,12 +193,16 @@ output:
 
 	t.Run("rejects an invalid proxy URL", func(t *testing.T) {
 		setHome(t)
-		path := writeConfig(t, "proxy: socks5://127.0.0.1:1080\n")
+		path := writeConfig(t, "proxy: socks5://user:secret@127.0.0.1:1080\n")
 
 		_, err := Load(path)
 		if err == nil || !strings.Contains(err.Error(), "proxy URL") ||
 			!strings.Contains(err.Error(), "http or https") {
 			t.Errorf("Load() error = %v, want the invalid proxy URL named", err)
+		}
+
+		if strings.Contains(err.Error(), "secret") {
+			t.Errorf("Load() error = %v, leaked the proxy password", err)
 		}
 	})
 
