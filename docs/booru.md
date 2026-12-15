@@ -50,8 +50,9 @@ Danbooru answers anonymous requests. Logging in raises the rate limit:
 genwish auth login danbooru
 ```
 
-The command prompts for the Danbooru login first, then the API key. `genwish auth logout danbooru`
-deletes the stored pair.
+The command prompts for the Danbooru login first, then the API key. When `proxy` is configured in
+the config file, login is disabled and stored credentials are not read. `genwish auth logout
+danbooru` deletes the stored pair.
 
 ## Configuration
 

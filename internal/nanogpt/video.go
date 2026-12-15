@@ -107,7 +107,7 @@ func (c *Client) GenerateVideo(ctx context.Context, req VideoRequest) (*Video, e
 func (c *Client) submitVideo(ctx context.Context, req VideoRequest) (*VideoRun, error) {
 	var out VideoRun
 
-	cred := credential{header: "x-api-key", value: c.apiKey}
+	cred := c.apiKeyCredential()
 	if err := c.post(ctx, videoPath, FastTimeout, cred, req, &out); err != nil {
 		return nil, err
 	}
@@ -182,7 +182,7 @@ func (c *Client) videoStatus(ctx context.Context, runID string) (*VideoStatus, e
 
 	path := fmt.Sprintf("%s?requestId=%s", videoStatusPath, url.QueryEscape(runID))
 
-	cred := credential{header: "x-api-key", value: c.apiKey}
+	cred := c.apiKeyCredential()
 	if err := c.get(ctx, path, FastTimeout, cred, &out); err != nil {
 		return nil, err
 	}

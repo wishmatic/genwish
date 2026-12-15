@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/wishmatic/genwish/internal/utils"
 )
 
 var ErrNoAPIKey = errors.New("NanoGPT API key is required")
@@ -25,8 +27,9 @@ const (
 )
 
 type Config struct {
-	APIKey  string
-	BaseURL string
+	APIKey   string
+	BaseURL  string
+	ProxyURL string
 }
 
 type Client struct {
@@ -41,7 +44,7 @@ type Client struct {
 }
 
 func New(cfg Config) (*Client, error) {
-	if cfg.APIKey == "" {
+	if cfg.APIKey == "" && strings.TrimSpace(cfg.ProxyURL) == "" {
 		return nil, ErrNoAPIKey
 	}
 
@@ -50,10 +53,20 @@ func New(cfg Config) (*Client, error) {
 		baseURL = DefaultBaseURL
 	}
 
+	httpClient := &http.Client{}
+	if strings.TrimSpace(cfg.ProxyURL) != "" {
+		proxied, err := utils.NewHTTPClient(cfg.ProxyURL, 0)
+		if err != nil {
+			return nil, fmt.Errorf("nanogpt proxy: %w", err)
+		}
+
+		httpClient = proxied
+	}
+
 	return &Client{
 		apiKey:            cfg.APIKey,
 		baseURL:           baseURL,
-		http:              &http.Client{},
+		http:              httpClient,
 		videoPollInterval: VideoPollInterval,
 		videoWaitBudget:   VideoWaitBudget,
 	}, nil
@@ -64,6 +77,22 @@ func New(cfg Config) (*Client, error) {
 type credential struct {
 	header string
 	value  string
+}
+
+func (c *Client) bearerCredential() credential {
+	if c.apiKey == "" {
+		return credential{}
+	}
+
+	return credential{header: "Authorization", value: fmt.Sprintf("Bearer %s", c.apiKey)}
+}
+
+func (c *Client) apiKeyCredential() credential {
+	if c.apiKey == "" {
+		return credential{}
+	}
+
+	return credential{header: "x-api-key", value: c.apiKey}
 }
 
 func (c *Client) post(
@@ -118,7 +147,9 @@ func (c *Client) do(
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set(cred.header, cred.value)
+	if cred.header != "" {
+		req.Header.Set(cred.header, cred.value)
+	}
 
 	resp, err := c.http.Do(req)
 	if err != nil {

@@ -22,6 +22,15 @@ func NewStatusCommand(deps cli.Deps) *cobra.Command {
 		Short: "Show which providers have a stored login",
 		Args:  cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
+			cfg, err := cli.ResolveConfig(deps)
+			if err != nil {
+				return err
+			}
+
+			if cfg.Proxy != "" {
+				return runProxyStatus(deps)
+			}
+
 			return runStatus(deps, func(name provider.Name) (credential.Store, error) {
 				return cli.OpenCredentials(deps, name)
 			})
@@ -42,6 +51,21 @@ func runStatus(deps cli.Deps, open storeOpener) error {
 		}
 
 		if _, err := fmt.Fprintf(writer, "%s\t%s\n", name, status); err != nil {
+			return err
+		}
+	}
+
+	return writer.Flush()
+}
+
+func runProxyStatus(deps cli.Deps) error {
+	writer := tabwriter.NewWriter(deps.Out, 0, 4, 2, ' ', 0)
+	if _, err := fmt.Fprintln(writer, "PROVIDER\tSTATUS"); err != nil {
+		return err
+	}
+
+	for _, name := range credentialProviders {
+		if _, err := fmt.Fprintf(writer, "%s\tproxy\n", name); err != nil {
 			return err
 		}
 	}

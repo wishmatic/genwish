@@ -25,7 +25,7 @@ type balanceResponse struct {
 func (c *Client) CheckBalance(ctx context.Context) (*Balance, error) {
 	var out balanceResponse
 
-	cred := credential{header: "x-api-key", value: c.apiKey}
+	cred := c.apiKeyCredential()
 	if err := c.post(ctx, balancePath, FastTimeout, cred, nil, &out); err != nil {
 		return nil, err
 	}

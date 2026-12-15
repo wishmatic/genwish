@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/wishmatic/genwish/internal/utils"
 	"github.com/wishmatic/genwish/internal/yamlutil"
 )
 
@@ -23,6 +24,7 @@ type Config struct {
 	Output OutputConfig
 	Neo    NeoConfig
 	Booru  BooruConfig
+	Proxy  string `yaml:"proxy"`
 }
 
 type OutputConfig struct {
@@ -179,6 +181,8 @@ func (c *Config) normalize() error {
 		c.Neo.URL = defaultNeoURL
 	}
 
+	c.Proxy = strings.TrimSpace(c.Proxy)
+
 	if strings.TrimSpace(c.Neo.ModelsFile) != "" {
 		modelsFile, err := expandHome(c.Neo.ModelsFile)
 		if err != nil {
@@ -191,6 +195,12 @@ func (c *Config) normalize() error {
 }
 
 func (c Config) Validate() error {
+	if c.Proxy != "" {
+		if _, err := utils.ParseProxyURL(c.Proxy); err != nil {
+			return err
+		}
+	}
+
 	if c.Booru.RateLimit.RPS <= 0 {
 		return fmt.Errorf(
 			"booru.rate_limit.rps must be greater than 0, got %v",

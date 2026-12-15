@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/wishmatic/genwish/internal/cli"
+	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/credential"
 	"github.com/wishmatic/genwish/internal/testutil"
 )
@@ -47,6 +48,34 @@ func TestNewLoginCommand(t *testing.T) {
 				t.Errorf("Execute() error = %v, want neo rejected", err)
 			}
 		})
+	})
+
+	t.Run("rejects login when a proxy is configured", func(t *testing.T) {
+		store := &memoryStore{
+			loadErr: errors.New("credential store should not be read"),
+			saveErr: errors.New("credential store should not be written"),
+		}
+
+		for _, name := range []string{"nano", "novel", "danbooru"} {
+			t.Run(name, func(t *testing.T) {
+				_, _, err := runLogin(
+					t,
+					cli.Deps{
+						Config:      config.Config{Proxy: "http://127.0.0.1:8080"},
+						Credentials: store,
+					},
+					name,
+				)
+				if err == nil || !strings.Contains(err.Error(), "login is disabled") ||
+					!strings.Contains(err.Error(), "proxy") {
+					t.Errorf("Execute() error = %v, want login disabled by proxy", err)
+				}
+
+				if store.key != "" || store.deleted || store.saved {
+					t.Errorf("store was touched: %+v", store)
+				}
+			})
+		}
 	})
 
 	t.Run("stores trimmed stdin", func(t *testing.T) {

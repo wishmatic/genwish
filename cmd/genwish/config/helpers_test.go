@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/wishmatic/genwish/internal/cli"
+	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/credential"
 	"github.com/wishmatic/genwish/internal/testutil"
 )
@@ -16,6 +17,7 @@ type memoryStore struct {
 	saveErr   error
 	deleteErr error
 	deleted   bool
+	saved     bool
 }
 
 func (s *memoryStore) Load() (string, error) {
@@ -30,6 +32,8 @@ func (s *memoryStore) Load() (string, error) {
 }
 
 func (s *memoryStore) Save(key string) error {
+	s.saved = true
+
 	if s.saveErr != nil {
 		return s.saveErr
 	}
@@ -58,6 +62,9 @@ func runLogin(t *testing.T, deps cli.Deps, args ...string) (string, string, erro
 	errOut := &bytes.Buffer{}
 	deps.Out = out
 	deps.Err = errOut
+	if deps.Config == (config.Config{}) {
+		deps.Config = config.Defaults()
+	}
 
 	err := testutil.Run(t, NewLoginCommand(deps), args...)
 

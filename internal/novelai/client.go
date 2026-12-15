@@ -36,6 +36,26 @@ func New(baseURL, apiKey string) *Client {
 	}
 }
 
+// NewWithProxy builds a client whose requests go through proxyURL.
+// 
+// An empty key is allowed as the proxy can supply the credentials.
+func NewWithProxy(baseURL, apiKey, proxyURL string) (*Client, error) {
+	client := New(baseURL, apiKey)
+
+	if strings.TrimSpace(proxyURL) == "" {
+		return client, nil
+	}
+
+	httpClient, err := utils.NewHTTPClient(proxyURL, 0)
+	if err != nil {
+		return nil, fmt.Errorf("novelai proxy: %w", err)
+	}
+
+	client.http = httpClient
+
+	return client, nil
+}
+
 func (c *Client) generate(
 	ctx context.Context,
 	label string,
@@ -57,7 +77,9 @@ func (c *Client) generate(
 	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
+	if c.apiKey != "" {
+		httpReq.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
+	}
 
 	resp, err := c.http.Do(httpReq)
 	if err != nil {

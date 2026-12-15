@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/wishmatic/genwish/internal/cli"
+	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/credential"
 	"github.com/wishmatic/genwish/internal/provider"
 	"github.com/wishmatic/genwish/internal/testutil"
@@ -90,6 +91,36 @@ func TestNewStatusCommand(t *testing.T) {
 		}
 	})
 
+	t.Run("reports proxy mode without reading credentials", func(t *testing.T) {
+		out := &bytes.Buffer{}
+		store := &memoryStore{loadErr: errors.New("credential store should not be read")}
+
+		err := testutil.Run(
+			t,
+			NewStatusCommand(cli.Deps{
+				Out:         out,
+				Err:         &bytes.Buffer{},
+				Config:      config.Config{Proxy: "http://127.0.0.1:8080"},
+				Credentials: store,
+			}),
+		)
+		if err != nil {
+			t.Fatalf("Execute() error: %v", err)
+		}
+
+		lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+		if len(lines) != 4 {
+			t.Fatalf("stdout = %q, want a header and three providers", out)
+		}
+
+		for _, line := range lines[1:] {
+			fields := strings.Fields(line)
+			if len(fields) != 2 || fields[1] != "proxy" {
+				t.Errorf("line = %q, want a provider reporting proxy", line)
+			}
+		}
+	})
+
 	t.Run("uses the injected store", func(t *testing.T) {
 		out := &bytes.Buffer{}
 
@@ -98,6 +129,7 @@ func TestNewStatusCommand(t *testing.T) {
 			NewStatusCommand(cli.Deps{
 				Out:         out,
 				Err:         &bytes.Buffer{},
+				Config:      config.Defaults(),
 				Credentials: &memoryStore{key: "stored-key"},
 			}),
 		)

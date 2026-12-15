@@ -64,12 +64,18 @@ func TestLoad(t *testing.T) {
 		if rate.RPS != 1 || rate.Burst != 1 || rate.Timeout != 20 {
 			t.Errorf("RateLimit = %+v, want 1/1/20", rate)
 		}
+
+		if cfg.Proxy != "" {
+			t.Errorf("Proxy = %q, want empty", cfg.Proxy)
+		}
 	})
 
 	t.Run("reads a config file", func(t *testing.T) {
 		home := setHome(t)
 
 		path := writeConfig(t, `
+proxy: http://127.0.0.1:8080
+
 output:
   format: png
   path: ~/art
@@ -102,6 +108,10 @@ booru:
 		rate := cfg.Booru.RateLimit
 		if rate.RPS != 2.5 || rate.Burst != 3 || rate.Timeout != 30 {
 			t.Errorf("RateLimit = %+v, want the configured limits", rate)
+		}
+
+		if cfg.Proxy != "http://127.0.0.1:8080" {
+			t.Errorf("Proxy = %q, want the configured proxy", cfg.Proxy)
 		}
 	})
 
@@ -141,7 +151,7 @@ output:
 			t.Fatalf("Load(example) error: %v", err)
 		}
 
-		if cfg.Output.Format != "webp" || cfg.Neo.URL != defaultNeoURL {
+		if cfg.Output.Format != "webp" || cfg.Neo.URL != defaultNeoURL || cfg.Proxy != "" {
 			t.Errorf("Load(example) = %+v, want the documented defaults", cfg)
 		}
 	})
@@ -178,6 +188,17 @@ output:
 		_, err := Load(path)
 		if err == nil || !strings.Contains(err.Error(), "unknown key") {
 			t.Errorf("Load() error = %v, want unknown top-level keys rejected", err)
+		}
+	})
+
+	t.Run("rejects an invalid proxy URL", func(t *testing.T) {
+		setHome(t)
+		path := writeConfig(t, "proxy: socks5://127.0.0.1:1080\n")
+
+		_, err := Load(path)
+		if err == nil || !strings.Contains(err.Error(), "proxy URL") ||
+			!strings.Contains(err.Error(), "http or https") {
+			t.Errorf("Load() error = %v, want the invalid proxy URL named", err)
 		}
 	})
 

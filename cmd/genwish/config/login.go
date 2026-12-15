@@ -24,6 +24,17 @@ func NewLoginCommand(deps cli.Deps) *cobra.Command {
 		Long:  "Stores a credential in the OS keyring/pass/or a file.",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, err := cli.ResolveConfig(deps)
+			if err != nil {
+				return err
+			}
+
+			if cfg.Proxy != "" {
+				return fmt.Errorf(
+					"login is disabled while proxy is configured; remove `proxy` from the config to log in",
+				)
+			}
+
 			if len(args) == 0 {
 				return cmd.Help()
 			}

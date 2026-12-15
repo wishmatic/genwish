@@ -15,6 +15,8 @@ example lives in [example/config.yaml](../example/config.yaml).
 Command flags override the file, which overrides the built-in defaults.
 
 ```yaml
+proxy: "" # optional HTTP proxy URL
+
 output:
   format: webp # png, jpeg, jxl, or webp
   path: ~/.config/genwish/out
@@ -30,6 +32,11 @@ booru:
     timeout: 20 # seconds
 ```
 
+- `proxy` (string, default empty): HTTP proxy URL for NanoGPT, NovelAI, and Danbooru API requests.
+  When set, `genwish auth login` is disabled, stored credentials are not read, and provider clients
+  send requests through this proxy. Transport failures name the proxy and its error. HTTPS proxies
+  that need to add headers must terminate TLS and be trusted by the system certificate store or
+  `SSL_CERT_FILE`.
 - `output.format` (string, default `webp`): `png`, `jpeg`, `jxl`, or `webp`.
 - `output.path` (string, default `~/.config/genwish/out`): base directory for generated and edited media.
 - `neo.url` (string, default `http://127.0.0.1:7860`): Forge Neo API base URL.
@@ -72,7 +79,8 @@ genwish auth login danbooru
 - `danbooru` prompts for the login first, then the API key.
 - `genwish auth logout <provider>` deletes the stored credential.
 - `genwish auth status` lists each provider, whether it has a stored credential, and the Danbooru
-  login when there is one.
+  login when there is one. With `proxy` configured, it reports `proxy` for each provider without
+  reading stored credentials.
 - Logging in when a credential is already stored warns first, then replaces it.
 - Danbooru also answers anonymous requests.
 

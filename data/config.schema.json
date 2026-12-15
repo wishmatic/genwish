@@ -60,6 +60,10 @@
 					}
 				}
 			}
+		},
+		"proxy": {
+			"type": "string",
+			"description": "Optional HTTP proxy URL for provider API requests. When set, login is disabled and stored credentials are not read."
 		}
 	}
 }

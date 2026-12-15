@@ -10,6 +10,7 @@ import (
 	"github.com/vmihailenco/msgpack/v5"
 
 	"github.com/wishmatic/genwish/internal/cli"
+	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/credential"
 	"github.com/wishmatic/genwish/internal/novelai"
 	"github.com/wishmatic/genwish/internal/testutil"
@@ -34,6 +35,7 @@ func TestNewNovelCommand(t *testing.T) {
 	t.Run("generates through NovelAI", func(t *testing.T) {
 		t.Run("reports a missing key", func(t *testing.T) {
 			deps := cli.Deps{
+				Config:      config.Defaults(),
 				Credentials: credential.NewFileStoreAt(filepath.Join(t.TempDir(), "key")),
 			}
 

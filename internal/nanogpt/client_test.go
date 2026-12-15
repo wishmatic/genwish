@@ -1,12 +1,14 @@
 package nanogpt
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 )
 
@@ -109,6 +111,23 @@ func TestNew(t *testing.T) {
 		}
 	})
 
+	t.Run("allows a missing key when a proxy is configured", func(t *testing.T) {
+		c, err := New(Config{ProxyURL: "http://127.0.0.1:8080"})
+		if err != nil {
+			t.Fatalf("New() error: %v", err)
+		}
+
+		if c.apiKey != "" {
+			t.Errorf("apiKey = %q, want empty", c.apiKey)
+		}
+	})
+
+	t.Run("rejects an invalid proxy", func(t *testing.T) {
+		if _, err := New(Config{ProxyURL: "socks5://127.0.0.1:1080"}); err == nil {
+			t.Error("New() error = nil, want the invalid proxy rejected")
+		}
+	})
+
 	t.Run("applies the default base URL", func(t *testing.T) {
 		c, err := New(Config{APIKey: testKey})
 		if err != nil {
@@ -130,4 +149,80 @@ func TestNew(t *testing.T) {
 			t.Errorf("baseURL = %q, want the trailing slash dropped", c.baseURL)
 		}
 	})
+}
+
+func TestProxyRequests(t *testing.T) {
+	type seenRequest struct {
+		path   string
+		header http.Header
+	}
+
+	requests := make(chan seenRequest, 4)
+
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests <- seenRequest{path: r.URL.Path, header: r.Header.Clone()}
+
+		w.Header().Set("Content-Type", "application/json")
+
+		switch r.URL.Path {
+		case balancePath:
+			_, _ = w.Write([]byte(`{"usd_balance":"1.5","nano_balance":"2"}`))
+		case "/api/v1/image-models":
+			_, _ = w.Write([]byte(`{"data":[]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(proxy.Close)
+
+	client, err := New(Config{BaseURL: "http://nano.invalid", ProxyURL: proxy.URL})
+	if err != nil {
+		t.Fatalf("New() error: %v", err)
+	}
+
+	if _, err := client.CheckBalance(context.Background()); err != nil {
+		t.Fatalf("CheckBalance() error: %v", err)
+	}
+
+	balanceRequest := <-requests
+	if balanceRequest.path != balancePath {
+		t.Errorf("balance path = %q, want %q", balanceRequest.path, balancePath)
+	}
+
+	if got := balanceRequest.header.Get("x-api-key"); got != "" {
+		t.Errorf("balance x-api-key = %q, want it omitted", got)
+	}
+
+	if got := balanceRequest.header.Get("Authorization"); got != "" {
+		t.Errorf("balance Authorization = %q, want it omitted", got)
+	}
+
+	if _, err := client.Models(context.Background(), ModelKindImage); err != nil {
+		t.Fatalf("Models() error: %v", err)
+	}
+
+	modelsRequest := <-requests
+	if modelsRequest.path != "/api/v1/image-models" {
+		t.Errorf("models path = %q, want /api/v1/image-models", modelsRequest.path)
+	}
+
+	if got := modelsRequest.header.Get("Authorization"); got != "" {
+		t.Errorf("models Authorization = %q, want it omitted", got)
+	}
+
+	if got := modelsRequest.header.Get("x-api-key"); got != "" {
+		t.Errorf("models x-api-key = %q, want it omitted", got)
+	}
+}
+
+func TestProxyFailure(t *testing.T) {
+	client, err := New(Config{BaseURL: "http://nano.invalid", ProxyURL: "http://127.0.0.1:1"})
+	if err != nil {
+		t.Fatalf("New() error: %v", err)
+	}
+
+	_, err = client.CheckBalance(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "request via proxy") {
+		t.Errorf("CheckBalance() error = %v, want the proxy failure named", err)
+	}
 }

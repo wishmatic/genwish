@@ -31,6 +31,7 @@ type Config struct {
 	UserAgent string
 	Timeout   time.Duration
 	Limiter   Limiter
+	ProxyURL  string
 }
 
 type Client struct {
@@ -109,10 +110,20 @@ func New(cfg Config) (*Client, error) {
 		timeout = 20 * time.Second
 	}
 
+	httpClient := &http.Client{Timeout: timeout}
+	if strings.TrimSpace(cfg.ProxyURL) != "" {
+		proxied, err := utils.NewHTTPClient(cfg.ProxyURL, timeout)
+		if err != nil {
+			return nil, fmt.Errorf("fetch: proxy: %w", err)
+		}
+
+		httpClient = proxied
+	}
+
 	return &Client{
 		baseURL:   strings.TrimRight(u.String(), "/"),
 		userAgent: cfg.UserAgent,
-		http:      &http.Client{Timeout: timeout},
+		http:      httpClient,
 		limiter:   cfg.Limiter,
 	}, nil
 }

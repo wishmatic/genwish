@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/wishmatic/genwish/internal/cli"
+	"github.com/wishmatic/genwish/internal/config"
 	"github.com/wishmatic/genwish/internal/credential"
 	"github.com/wishmatic/genwish/internal/novelai"
 	"github.com/wishmatic/genwish/internal/testutil"
@@ -40,6 +41,7 @@ func TestRunNovel(t *testing.T) {
 	t.Run("reports a missing key", func(t *testing.T) {
 		deps := cli.Deps{
 			Out:         &bytes.Buffer{},
+			Config:      config.Defaults(),
 			Credentials: credential.NewFileStoreAt(filepath.Join(t.TempDir(), "key")),
 		}
 

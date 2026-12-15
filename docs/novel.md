@@ -10,6 +10,7 @@ Store a key once:
 genwish auth login novel
 ```
 
+When `proxy` is configured in the config file, login is disabled and stored credentials are not read.
 `genwish auth logout novel` deletes the stored key.
 
 Calls spend Anlas on the account the key belongs to.

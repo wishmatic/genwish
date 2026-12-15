@@ -10,6 +10,7 @@ Store a key once:
 genwish auth login nano
 ```
 
+When `proxy` is configured in the config file, login is disabled and stored credentials are not read.
 `genwish auth logout nano` deletes the stored key.
 
 ## Generate an image

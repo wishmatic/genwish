@@ -103,6 +103,15 @@ func NanoClient(deps Deps) (*nanogpt.Client, error) {
 		return deps.Nano, nil
 	}
 
+	cfg, err := ResolveConfig(deps)
+	if err != nil {
+		return nil, err
+	}
+
+	if cfg.Proxy != "" {
+		return nanogpt.New(nanogpt.Config{ProxyURL: cfg.Proxy})
+	}
+
 	store, err := OpenCredentials(deps, provider.Nano)
 	if err != nil {
 		return nil, err
@@ -122,6 +131,15 @@ func NanoClient(deps Deps) (*nanogpt.Client, error) {
 func NovelClient(deps Deps) (*novelai.Client, error) {
 	if deps.Novel != nil {
 		return deps.Novel, nil
+	}
+
+	cfg, err := ResolveConfig(deps)
+	if err != nil {
+		return nil, err
+	}
+
+	if cfg.Proxy != "" {
+		return novelai.NewWithProxy(novelai.DefaultBaseURL, "", cfg.Proxy)
 	}
 
 	store, err := OpenCredentials(deps, provider.Novel)
@@ -158,9 +176,12 @@ func CatalogService(deps Deps) (*catalog.Service, error) {
 		return nil, err
 	}
 
-	creds, err := danbooruCredentials(deps)
-	if err != nil {
-		return nil, err
+	var creds credential.DanbooruCredentials
+	if cfg.Proxy == "" {
+		creds, err = danbooruCredentials(deps)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	danbooruClient, err := booruProvider(cfg, creds)
@@ -194,6 +215,7 @@ func booruProvider(cfg config.Config, creds credential.DanbooruCredentials) (*bo
 		UserAgent: userAgent,
 		Timeout:   time.Duration(cfg.Booru.RateLimit.Timeout) * time.Second,
 		Limiter:   fetch.NewLimiter(cfg.Booru.RateLimit.RPS, cfg.Booru.RateLimit.Burst),
+		ProxyURL:  cfg.Proxy,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("danbooru transport: %w", err)

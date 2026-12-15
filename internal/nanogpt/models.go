@@ -46,7 +46,7 @@ func (c *Client) Models(ctx context.Context, kind string) ([]Model, error) {
 	// supported parameters, and pricing.
 	path := fmt.Sprintf("/api/v1/%s-models?detailed=true", kind)
 
-	cred := credential{header: "Authorization", value: fmt.Sprintf("Bearer %s", c.apiKey)}
+	cred := c.bearerCredential()
 	if err := c.get(ctx, path, FastTimeout, cred, &out); err != nil {
 		return nil, err
 	}

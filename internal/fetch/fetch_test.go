@@ -454,3 +454,57 @@ func TestNew(t *testing.T) {
 		}
 	})
 }
+
+func TestProxy(t *testing.T) {
+	t.Run("routes requests through the proxy", func(t *testing.T) {
+		var gotHost, gotPath string
+
+		proxyServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			gotHost = r.Host
+			gotPath = r.URL.Path
+			_, _ = w.Write([]byte(`{"ok":true}`))
+		}))
+		t.Cleanup(proxyServer.Close)
+
+		client, err := New(Config{
+			BaseURL:   "http://danbooru.invalid",
+			UserAgent: "genwish-test",
+			Timeout:   5 * time.Second,
+			Limiter:   &countingLimiter{},
+			ProxyURL:  proxyServer.URL,
+		})
+		if err != nil {
+			t.Fatalf("New() error: %v", err)
+		}
+
+		got, err := GetJSON[map[string]bool](
+			context.Background(),
+			client,
+			"danbooru",
+			"/tags.json",
+			nil,
+		)
+		if err != nil {
+			t.Fatalf("GetJSON() error: %v", err)
+		}
+
+		if !got["ok"] {
+			t.Errorf("response = %v, want ok", got)
+		}
+
+		if gotHost != "danbooru.invalid" || gotPath != "/tags.json" {
+			t.Errorf("proxy saw host %q path %q, want danbooru.invalid /tags.json", gotHost, gotPath)
+		}
+	})
+
+	t.Run("rejects an invalid proxy", func(t *testing.T) {
+		_, err := New(Config{
+			BaseURL:  "http://danbooru.invalid",
+			Limiter:  &countingLimiter{},
+			ProxyURL: "socks5://127.0.0.1:1080",
+		})
+		if err == nil || !strings.Contains(err.Error(), "proxy") {
+			t.Errorf("New() error = %v, want the invalid proxy rejected", err)
+		}
+	})
+}

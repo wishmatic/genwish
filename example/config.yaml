@@ -3,6 +3,11 @@
 # Copy to ~/.config/genwish/config.yaml, or pass any file with --config-file.
 # Every value below is the built-in default.
 
+# Optional HTTP proxy URL for provider API requests.
+# When set, login is disabled, stored credentials are not read, and provider
+# requests are sent through this proxy.
+proxy: ""
+
 output:
     # png, jpeg, jxl, or webp.
     format: webp
