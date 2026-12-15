@@ -74,7 +74,7 @@ func TestLoad(t *testing.T) {
 		home := setHome(t)
 
 		path := writeConfig(t, `
-proxy: http://user:secret@127.0.0.1:8080
+proxy: http://user:secret@127.0.0.1:8080 # betterleaks:allow
 
 output:
   format: png
@@ -110,7 +110,7 @@ booru:
 			t.Errorf("RateLimit = %+v, want the configured limits", rate)
 		}
 
-		if cfg.Proxy != "http://user:secret@127.0.0.1:8080" {
+		if cfg.Proxy != "http://user:secret@127.0.0.1:8080" { // betterleaks:allow
 			t.Errorf("Proxy = %q, want the configured proxy with credentials", cfg.Proxy)
 		}
 	})

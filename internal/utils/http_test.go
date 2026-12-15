@@ -130,7 +130,7 @@ func TestNewHTTPClient(t *testing.T) {
 
 	t.Run("sends proxy credentials", func(t *testing.T) {
 		const username = "user"
-		const password = "p@ss:word"
+		const password = "p@ss:word" // betterleaks:allow
 
 		wantAuth := "Basic " + base64.StdEncoding.EncodeToString(
 			[]byte(username+":"+password),
