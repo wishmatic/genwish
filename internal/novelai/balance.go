@@ -25,21 +25,25 @@ type userDataResponse struct {
 }
 
 func (c *Client) CheckBalance(ctx context.Context) (*Balance, error) {
-	req, err := http.NewRequestWithContext(
-		ctx,
-		http.MethodGet,
-		fmt.Sprintf("%s%s", c.baseURL, userDataPath),
-		nil,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("novelai: build balance request: %w", err)
+	newReq := func() (*http.Request, error) {
+		req, err := http.NewRequestWithContext(
+			ctx,
+			http.MethodGet,
+			fmt.Sprintf("%s%s", c.baseURL, userDataPath),
+			nil,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("novelai: build balance request: %w", err)
+		}
+
+		if c.apiKey != "" {
+			req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
+		}
+
+		return req, nil
 	}
 
-	if c.apiKey != "" {
-		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
-	}
-
-	resp, err := c.http.Do(req)
+	resp, err := c.doRequest(ctx, "balance", newReq)
 	if err != nil {
 		return nil, fmt.Errorf("novelai: read balance: %w", err)
 	}

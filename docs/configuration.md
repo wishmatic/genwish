@@ -30,6 +30,19 @@ booru:
     rps: 1.0
     burst: 1
     timeout: 20 # seconds
+
+novelai:
+  rate_limit:
+    rps: 0.33
+    burst: 1
+    timeout: 180 # seconds
+  backoff:
+    enabled: true
+    initial: 2 # seconds
+    max: 120 # seconds
+    multiplier: 2.0
+    max_retries: 8
+    jitter: 0.2
 ```
 
 - `proxy` (string, default empty): HTTP proxy URL for NanoGPT, NovelAI, and Danbooru API requests.
@@ -47,6 +60,15 @@ booru:
 - `booru.rate_limit.rps` (float, default `1`): Danbooru requests per second.
 - `booru.rate_limit.burst` (integer, default `1`): Danbooru burst size.
 - `booru.rate_limit.timeout` (integer, default `20`): Danbooru request timeout in seconds.
+- `novelai.rate_limit.rps` (float, default `0.33`): NovelAI requests per second; spaces generation calls.
+- `novelai.rate_limit.burst` (integer, default `1`): NovelAI burst size.
+- `novelai.rate_limit.timeout` (integer, default `180`): NovelAI request timeout in seconds.
+- `novelai.backoff.enabled` (bool, default `true`): retry transient NovelAI failures (HTTP 429/408/502/503/504 and network errors) with incremental exponential backoff, honouring `Retry-After`.
+- `novelai.backoff.initial` (integer, default `2`): first retry delay in seconds.
+- `novelai.backoff.max` (integer, default `120`): maximum retry delay in seconds.
+- `novelai.backoff.multiplier` (float, default `2.0`): delay multiplier per retry.
+- `novelai.backoff.max_retries` (integer, default `8`): retries after the initial attempt.
+- `novelai.backoff.jitter` (float, default `0.2`): random jitter fraction applied to each delay (0–1).
 
 A leading `~` in `output.path` or `neo.models_file` is expanded.
 

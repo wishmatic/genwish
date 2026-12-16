@@ -33,3 +33,25 @@ booru:
         burst: 1
         # Danbooru request timeout in seconds.
         timeout: 20
+
+novelai:
+    rate_limit:
+        # NovelAI requests per second (also spaces image generations).
+        rps: 0.33
+        # NovelAI burst size.
+        burst: 1
+        # NovelAI request timeout in seconds.
+        timeout: 180
+    backoff:
+        # Retry transient failures (429/408/5xx and network errors) with incremental backoff.
+        enabled: true
+        # First retry delay in seconds; doubles each retry.
+        initial: 2
+        # Maximum delay in seconds.
+        max: 120
+        # Delay multiplier.
+        multiplier: 2.0
+        # Maximum retries after the initial attempt.
+        max_retries: 8
+        # Random jitter added/subtracted as a fraction of each delay (0-1).
+        jitter: 0.2

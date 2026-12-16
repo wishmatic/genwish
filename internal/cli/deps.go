@@ -138,8 +138,10 @@ func NovelClient(deps Deps) (*novelai.Client, error) {
 		return nil, err
 	}
 
+	opts := novelAIOptions(cfg)
+
 	if cfg.Proxy != "" {
-		return novelai.NewWithProxy(novelai.DefaultBaseURL, "", cfg.Proxy)
+		return novelai.NewWithProxyOptions(novelai.DefaultBaseURL, "", cfg.Proxy, opts)
 	}
 
 	store, err := OpenCredentials(deps, provider.Novel)
@@ -155,7 +157,28 @@ func NovelClient(deps Deps) (*novelai.Client, error) {
 		return nil, fmt.Errorf("load API key: %w", err)
 	}
 
-	return novelai.New(novelai.DefaultBaseURL, key), nil
+	return novelai.NewWithOptions(novelai.DefaultBaseURL, key, opts), nil
+}
+
+func novelAIOptions(cfg config.Config) novelai.Options {
+	n := cfg.NovelAI
+	if n == (config.NovelAIConfig{}) {
+		return novelai.DefaultOptions()
+	}
+
+	return novelai.Options{
+		RateLimit: n.RateLimit.RPS,
+		Burst:     n.RateLimit.Burst,
+		Timeout:   time.Duration(n.RateLimit.Timeout) * time.Second,
+		Backoff: novelai.BackoffOptions{
+			Enabled:    n.Backoff.Enabled,
+			Initial:    time.Duration(n.Backoff.Initial) * time.Second,
+			Max:        time.Duration(n.Backoff.Max) * time.Second,
+			Multiplier: n.Backoff.Multiplier,
+			MaxRetries: n.Backoff.MaxRetries,
+			Jitter:     n.Backoff.Jitter,
+		},
+	}
 }
 
 func ForgeClient(deps Deps, cfg config.Config) *forge.Client {

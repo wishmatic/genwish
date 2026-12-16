@@ -362,3 +362,45 @@ func TestValidate(t *testing.T) {
 		})
 	}
 }
+
+func TestNovelAIDefaultsAndValidation(t *testing.T) {
+	cfg := Defaults()
+	if cfg.NovelAI.RateLimit.RPS != 0.33 || cfg.NovelAI.RateLimit.Burst != 1 ||
+		cfg.NovelAI.RateLimit.Timeout != 180 {
+		t.Errorf("NovelAI rate limit = %+v", cfg.NovelAI.RateLimit)
+	}
+	if !cfg.NovelAI.Backoff.Enabled || cfg.NovelAI.Backoff.Initial != 2 || cfg.NovelAI.Backoff.Max != 120 ||
+		cfg.NovelAI.Backoff.Multiplier != 2 || cfg.NovelAI.Backoff.MaxRetries != 8 ||
+		cfg.NovelAI.Backoff.Jitter != 0.2 {
+		t.Errorf("NovelAI backoff = %+v", cfg.NovelAI.Backoff)
+	}
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("Validate() error: %v", err)
+	}
+}
+
+func TestNovelAIValidateRejectsBadValues(t *testing.T) {
+	tests := []struct {
+		name    string
+		mutate  func(*Config)
+		wantErr string
+	}{
+		{"rate", func(c *Config) { c.NovelAI.RateLimit.RPS = 0 }, "novelai.rate_limit.rps"},
+		{"burst", func(c *Config) { c.NovelAI.RateLimit.Burst = 0 }, "novelai.rate_limit.burst"},
+		{"timeout", func(c *Config) { c.NovelAI.RateLimit.Timeout = 0 }, "novelai.rate_limit.timeout"},
+		{"initial", func(c *Config) { c.NovelAI.Backoff.Initial = 0 }, "novelai.backoff.initial"},
+		{"max", func(c *Config) { c.NovelAI.Backoff.Max = 1 }, "novelai.backoff.max"},
+		{"multiplier", func(c *Config) { c.NovelAI.Backoff.Multiplier = 0.5 }, "novelai.backoff.multiplier"},
+		{"retries", func(c *Config) { c.NovelAI.Backoff.MaxRetries = -1 }, "novelai.backoff.max_retries"},
+		{"jitter", func(c *Config) { c.NovelAI.Backoff.Jitter = 2 }, "novelai.backoff.jitter"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := Defaults()
+			tt.mutate(&cfg)
+			if err := cfg.Validate(); err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Errorf("Validate() error = %v, want %s", err, tt.wantErr)
+			}
+		})
+	}
+}
