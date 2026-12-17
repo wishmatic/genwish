@@ -31,7 +31,6 @@ genwish
     get <provider> <id> [image|video]
   util
     booru <search...>
-    completion <shell>
   version
 ```
 

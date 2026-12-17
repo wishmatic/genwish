@@ -12,7 +12,7 @@ func NewCommand(deps cli.Deps) *cobra.Command {
 		Short: "Utility commands",
 	}
 
-	cmd.AddCommand(NewBooruCommand(deps), NewCompletionCommand())
+	cmd.AddCommand(NewBooruCommand(deps))
 
 	return cmd
 }

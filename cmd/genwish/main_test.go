@@ -92,4 +92,15 @@ func TestNewRoot(t *testing.T) {
 			t.Errorf("completion is a root command:\n%s", out)
 		}
 	})
+
+	t.Run("does not expose the completion command", func(t *testing.T) {
+		out, _, err := runRoot(t, cli.Deps{}, "help", "util")
+		if err != nil {
+			t.Fatalf("Execute() error: %v", err)
+		}
+
+		if strings.Contains(out, "completion") {
+			t.Errorf("util help output mentions completion:\n%s", out)
+		}
+	})
 }
