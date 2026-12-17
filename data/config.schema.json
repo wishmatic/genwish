@@ -61,6 +61,69 @@
 				}
 			}
 		},
+		"novelai": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"rate_limit": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"rps": {
+							"type": "number",
+							"exclusiveMinimum": 0,
+							"description": "NovelAI requests per second."
+						},
+						"burst": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "NovelAI burst size."
+						},
+						"timeout": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "NovelAI request timeout in seconds."
+						}
+					}
+				},
+				"backoff": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"enabled": {
+							"type": "boolean",
+							"description": "Retry transient NovelAI failures with incremental backoff."
+						},
+						"initial": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "First retry delay in seconds."
+						},
+						"max": {
+							"type": "integer",
+							"minimum": 1,
+							"description": "Maximum retry delay in seconds."
+						},
+						"multiplier": {
+							"type": "number",
+							"minimum": 1,
+							"description": "Delay multiplier per retry."
+						},
+						"max_retries": {
+							"type": "integer",
+							"minimum": 0,
+							"description": "Retries after the initial attempt."
+						},
+						"jitter": {
+							"type": "number",
+							"minimum": 0,
+							"maximum": 1,
+							"description": "Random jitter fraction applied to each delay."
+						}
+					}
+				}
+			}
+		},
 		"proxy": {
 			"type": "string",
 			"description": "Optional HTTP proxy URL for provider API requests, optionally with user:password@ userinfo for proxy authentication. When set, login is disabled and stored credentials are not read."

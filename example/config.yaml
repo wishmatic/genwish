@@ -43,7 +43,7 @@ novelai:
         # NovelAI request timeout in seconds.
         timeout: 180
     backoff:
-        # Retry transient failures (429/408/5xx and network errors) with incremental backoff.
+        # Retry transient failures (429/408/502/503/504 and network errors) with incremental backoff.
         enabled: true
         # First retry delay in seconds; doubles each retry.
         initial: 2
